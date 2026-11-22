@@ -128,7 +128,7 @@ const homeB=()=>D.home;
 /* ---------- cards ---------- */
 function openZoom(src){ const d=$('#zoom'), im=$('img',d); im.src=src; im.classList.remove('is-big'); d.showModal(); history.pushState({gcZoom:1},'',location.href); }
 function home(o={}){ free(); sheetFull(false); if(!desk.matches&&state!=='domani') setState('domani'); $('.sec-btn').hidden=true; $('.x-btn').hidden=true; cur=null; selK=-1; root.dataset.mode='home'; lock(true); document.title='Global Casoretto · come potrebbe cambiare il quartiere';
-  card.innerHTML=`${D.intro.def?`<div class="c-def"><p class="c-def__t">${esc(D.intro.def)}</p></div>`:''}<p class="micro c-kick">Quartiere Casoretto · Milano, Municipio 3</p><h1 class="c-h1">${esc(D.intro.t)}</h1><p class="c-lede c-cta">${esc(D.intro.p).replace('Esplora la mappa','<strong>Esplora la mappa</strong>')}</p>
+  card.innerHTML=`${D.intro.def?`<div class="c-def"><p class="c-def__t">${esc(D.intro.def).replace(/^Global Casoretto/,'<strong>Global Casoretto</strong>')}</p></div>`:''}<p class="micro c-kick">Quartiere Casoretto · Milano, Municipio 3</p><h1 class="c-h1">${esc(D.intro.t)}</h1><p class="c-lede c-cta">${esc(D.intro.p).replace('Esplora la mappa','<strong>Esplora la mappa</strong>')}</p>
 <div class="c-key">
 <section><h2 class="micro">Più alberi</h2><dl class="c-facts" style="--n:2"><div><dt>380</dt><dd>nuovi alberi, circa</dd></div><div><dt>600</dt><dd>alberi che ci sono già, tutti conservati</dd></div></dl>
 <p>Nessun albero viene tolto. Via Porpora, oggi senza alberi lungo la strada, ne riceve circa 190; via Casoretto diventa un filare continuo da piazza Durante alla ferrovia.</p></section>

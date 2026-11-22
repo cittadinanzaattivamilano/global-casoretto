@@ -7,6 +7,7 @@
 @font-face{font-family:'Forma DJR Banner';src:url('fonts/FormaDJRBanner-Black.woff2') format('woff2');font-weight:900;font-display:swap}
 @font-face{font-family:'Publico Text';src:url('fonts/PublicoText-Roman.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'Publico Text';src:url('fonts/PublicoText-Italic.woff2') format('woff2');font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:'Publico Text';src:url('fonts/PublicoText-Bold.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
 :root{
   --blue:#1c44ff; --blue-d:#0b2fd9; --tint:#e9edff; --tint2:#f3f5ff; --tint3:#cdd6ff; --cyan:#bdf2f4;
   --sans:'Forma DJR Text','Helvetica Neue',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
@@ -432,3 +433,5 @@ body{ background:#fff; word-spacing:normal }
 /* call to action under the title: the interface font, with "Esplora la mappa" in bold */
 .c-cta{ font-family:var(--sans); font-size:17px; line-height:24px }
 .c-cta strong{ font-weight:700 }
+/* project name in the definition: Publico Text Bold, upright */
+.c-def__t strong{ font-style:normal; font-weight:700 }
