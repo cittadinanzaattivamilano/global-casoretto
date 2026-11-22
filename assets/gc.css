@@ -428,4 +428,7 @@ body{ background:#fff; word-spacing:normal }
 .c-def{ margin:0 0 18px; padding-bottom:16px; border-bottom:1px solid var(--line) }
 .c-def__h{ margin:0; display:flex; align-items:baseline; flex-wrap:wrap; gap:0 .3em; font-size:24px; line-height:28px }
 .c-def__g{ margin-left:.4em; font-family:var(--sans); font-size:14px; line-height:20px; letter-spacing:normal }
-.c-def__t{ margin:0; font-family:var(--serif); font-size:16px; line-height:24px; word-spacing:normal }
+.c-def__t{ margin:0; font-family:var(--serif); font-style:italic; font-size:15px; line-height:24px; word-spacing:normal }
+/* call to action under the title: the interface font, with "Esplora la mappa" in bold */
+.c-cta{ font-family:var(--sans); font-size:17px; line-height:24px }
+.c-cta strong{ font-weight:700 }
