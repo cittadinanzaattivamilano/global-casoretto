@@ -176,7 +176,10 @@ function sheetFull(v){ sheet.style.top=''; sheet.classList.remove('is-drag'); sh
     sheet.classList.remove('is-drag'); sheet.style.top=''; sheet.classList.toggle('is-full',full); if(!full) body.scrollTop=0; };
   sheet.addEventListener('touchend',end); sheet.addEventListener('touchcancel',end);
 })();
-function select(id,o={}){ const p=byId[id]; if(!p) return; free(); cur=p; selK=-1; root.dataset.mode='place'; lock(false); sheetFull(false); body.scrollTop=0;
+/* visits: GoatCounter (no cookies). Each card opened counts as an event named after the place. */
+function track(id,title){ try{ const go=()=>window.goatcounter.count({path:'scheda/'+id,title:title,event:true});
+  if(window.goatcounter&&window.goatcounter.count) go(); else setTimeout(()=>{ if(window.goatcounter&&window.goatcounter.count) go(); },2500); }catch(e){} }
+function select(id,o={}){ const p=byId[id]; if(!p) return; if(cur!==p) track(id,p.title); free(); cur=p; selK=-1; root.dataset.mode='place'; lock(false); sheetFull(false); body.scrollTop=0;
   card.innerHTML=placeHTML(p); const nx=P[(p.i+1)%N];
   nav.innerHTML=`<button class="btn btn--grow" data-a="next"><span class="nx"><small>Prossimo</small>${esc(nx.name)}</span>${I.next}</button>`;
   $('[data-a="home2"]',card).onclick=()=>home();
