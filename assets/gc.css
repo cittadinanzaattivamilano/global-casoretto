@@ -423,3 +423,9 @@ body{ background:#fff; word-spacing:normal }
 .c-zoom{ position:static!important; flex-shrink:0; display:inline-flex; align-items:center; gap:8px; height:44px; padding:0 14px; border:0; border-left:1px solid var(--line); background:#fff; color:var(--blue); font-size:15px; font-weight:700 }
 .c-zoom:hover{ background:var(--tint); color:var(--blue-d) }
 .c-zoom svg.i{ width:18px; height:18px }
+
+/* dictionary entry: what "Global Casoretto" means, at the top of the opening card */
+.c-def{ margin:0 0 18px; padding-bottom:16px; border-bottom:1px solid var(--line) }
+.c-def__h{ margin:0; display:flex; align-items:baseline; flex-wrap:wrap; gap:0 .3em; font-size:24px; line-height:28px }
+.c-def__g{ margin-left:.4em; font-family:var(--sans); font-size:14px; line-height:20px; letter-spacing:normal }
+.c-def__t{ margin:8px 0 0; font-family:var(--serif); font-size:16px; line-height:24px; word-spacing:normal }
