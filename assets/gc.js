@@ -15,7 +15,7 @@ const I={
 const ll=(x,y)=>L.latLng(-(y-Y0),x-X0);
 const BB=b=>L.latLngBounds(ll(b[0],b[3]),ll(b[2],b[1]));
 const ul=l=>[l.lng+X0,Y0-l.lat];
-const map=L.map('map',{crs:L.CRS.Simple,minZoom:-3,maxZoom:3,zoomSnap:0,zoomDelta:0.5,wheelPxPerZoomLevel:110,wheelDebounceTime:25,zoomControl:false,attributionControl:false,
+const map=L.map('map',{crs:L.CRS.Simple,minZoom:-3,maxZoom:3,zoomSnap:0.25,zoomDelta:0.5,wheelPxPerZoomLevel:100,zoomControl:false,attributionControl:false,
   maxBounds:BB([X0,Y0,X1,Y1]),maxBoundsViscosity:0.9,bounceAtZoomLimits:false});
 const retina=L.Browser.retina, off=retina?4:3, ts=retina?128:256; $('#map').style.setProperty('--ts',ts+'px');
 const idx={}; for(const k of ['oggi','domani']){ idx[k]={}; for(const z in D.tiles[k]) idx[k][z]=new Set(D.tiles[k][z]); }
@@ -125,7 +125,8 @@ function layout(){ if(laying) return; laying=true; try{
     if(A.x<0||A.y<0||A.x>W||A.y>H){ vis(m,false); continue; } vis(m,true); const r0=e.querySelector('.gl__t').getBoundingClientRect();
     const r={x:r0.left-mr.left,y:r0.top-mr.top,r:r0.right-mr.left,b:r0.bottom-mr.top}; if(fits(r)) taken.push(r); else vis(m,false); }
  } finally { laying=false; } }
-let cullT=0; const cull=()=>{ clearTimeout(cullT); cullT=setTimeout(()=>requestAnimationFrame(layout),40); };
+let cullT=0, zooming=false; map.on('zoomstart',()=>{ zooming=true; clearTimeout(cullT); }); map.on('zoomend',()=>{ zooming=false; });
+const cull=()=>{ clearTimeout(cullT); cullT=setTimeout(()=>{ if(zooming) return cull(); requestAnimationFrame(layout); },160); };
 
 /* ---------- state ---------- */
 let state='domani', cur=null, selK=-1;
