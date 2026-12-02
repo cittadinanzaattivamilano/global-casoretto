@@ -39,24 +39,6 @@ for(const id of order){ const p=byId[id];
   p.parts=Array.isArray(p.dom[0][0])?p.dom:[p.dom];
   p.poly=L.polygon(p.parts.map(r=>r.map(q=>ll(q[0],q[1]))),{color:'#1c44ff',weight:1.5,fillColor:'#1c44ff',fillOpacity:.2,className:'gc-dom',bubblingMouseEvents:false}).addTo(map);
   p.poly.on('click',()=>{ if(cur!==p) select(p.id,{fly:'auto'}); }); }
-/* hotspot labels of the overview (with a leader to the place) */
-const hot=L.layerGroup().addTo(map);
-const txtL=[];
-for(const p of P){ const txt=!desk.matches&&p.labm&&p.labm[2];
-  if(txt){ const A=ll(p.anchor[0],p.anchor[1]);
-    const ln=L.polyline([A,A],{pane:'leads',color:'#1c44ff',weight:1.2,interactive:false}), dt=L.circleMarker(A,{pane:'leads',radius:4,color:'#ffffff',fillColor:'#1c44ff',fillOpacity:1,weight:1.5,interactive:false});
-    const m=L.marker(A,{pane:'pins',keyboard:false,icon:L.divIcon({className:'gc-hot gc-hot--txt gc-hot--'+txt,iconSize:null,html:`<button class="gc-hot__in" type="button">${esc(p.name)}</button>`})});
-    m.on('click',()=>select(p.id,{fly:'auto'})); hot.addLayer(ln); hot.addLayer(dt); hot.addLayer(m); txtL.push({p,A,ln,m,d:p.labm}); continue; }
-  if(Math.hypot(p.lab[0]-p.anchor[0],p.lab[1]-p.anchor[1])>30){ hot.addLayer(L.polyline([ll(p.lab[0],p.lab[1]),ll(p.anchor[0],p.anchor[1])],{pane:'leads',color:'#1c44ff',weight:1.5,interactive:false}));
-    hot.addLayer(L.circleMarker(ll(p.anchor[0],p.anchor[1]),{pane:'leads',radius:5,color:'#ffffff',fillColor:'#1c44ff',fillOpacity:1,weight:2,interactive:false})); }
-  const m=L.marker(ll(p.lab[0],p.lab[1]),{pane:'pins',keyboard:false,icon:L.divIcon({className:'gc-hot',iconSize:null,html:`<button class="gc-hot__in" type="button">${esc(p.name)}</button>`})});
-  m.on('click',()=>select(p.id,{fly:'auto'})); hot.addLayer(m); }
-function placeTxt(){ if(!txtL.length) return; try{ for(const o of txtL){ const c=map.latLngToContainerPoint(o.A), q=map.containerPointToLatLng(c.add([o.d[0],o.d[1]])); o.m.setLatLng(q); o.ln.setLatLngs([q,o.A]); } }catch(e){} }
-map.on('zoomend viewreset resize',placeTxt);
-/* in a place: the other places stay visible as hotspots (blue area + name), a click moves there */
-const near=L.layerGroup().addTo(map);
-for(const p of P){ p.near=L.marker(ll(p.anchor[0],p.anchor[1]),{pane:'pins',keyboard:false,icon:L.divIcon({className:'gc-hot gc-hot--near',iconSize:null,html:`<button class="gc-hot__in" type="button">${esc(p.name)}</button>`})});
-  p.near.on('click',()=>select(p.id,{fly:'auto'})); }
 function clipPoly(pts,r){ const E=[[0,r[0],1],[0,r[2],-1],[1,r[1],1],[1,r[3],-1]]; let o=pts;
   for(const [ax,v,sg] of E){ const inp=o; o=[]; const ins=q=>sg*(q[ax]-v)>=0;
     for(let i=0;i<inp.length;i++){ const a=inp[i], c=inp[(i+1)%inp.length], ia=ins(a), ic=ins(c);
@@ -66,55 +48,86 @@ function clipPoly(pts,r){ const E=[[0,r[0],1],[0,r[2],-1],[1,r[1],1],[1,r[3],-1]
 function inPoly(q,P,edge){ let c=false; for(let i=0,j=P.length-1;i<P.length;j=i++){ const a=P[i],b=P[j]; if(((a[1]>q[1])!==(b[1]>q[1]))&&(q[0]<(b[0]-a[0])*(q[1]-a[1])/(b[1]-a[1])+a[0])) c=!c; } return c||!!edge; }
 function centroid(o){ let A=0,cx=0,cy=0; for(let i=0;i<o.length;i++){ const a=o[i], c=o[(i+1)%o.length], k=a[0]*c[1]-c[0]*a[1]; A+=k; cx+=(a[0]+c[0])*k; cy+=(a[1]+c[1])*k; }
   return Math.abs(A)<1e-6?null:[cx/(3*A),cy/(3*A),Math.abs(A)/2]; }
-function nearUpdate(){ if(!cur){ near.clearLayers(); return; }
-  const sz=map.getSize(), mxp=Math.min(70,sz.x*0.18), myp=28;
-  const a=map.containerPointToLatLng([mxp,myp+(desk.matches?0:70)]), c=map.containerPointToLatLng([sz.x-mxp,sz.y-myp]);
-  const pa=ul(a), pc=ul(c), r=[Math.min(pa[0],pc[0]),Math.min(pa[1],pc[1]),Math.max(pa[0],pc[0]),Math.max(pa[1],pc[1])];
-  const px=Math.abs(map.latLngToContainerPoint(ll(1,0)).x-map.latLngToContainerPoint(ll(0,0)).x);
-  for(const p of P){ let ok=false; if(p!==cur&&!(cur.borrow&&cur.borrow.frm===p.id)){ let o=null,g=null; for(const part of p.parts){ const oo=clipPoly(part,r), gg=oo&&centroid(oo); if(gg&&(!g||gg[2]>g[2])){ o=oo; g=gg; } }
-      if(g&&g[2]*px*px>1400){ let q=[g[0],g[1]]; if(!inPoly(q,o)){ let bd=1e9; for(const v of o){ const d=(v[0]-g[0])**2+(v[1]-g[1])**2; if(d<bd){ bd=d; q=v; } } } p.near.setLatLng(ll(q[0],q[1])); ok=true; } }
-    if(ok){ if(!near.hasLayer(p.near)) near.addLayer(p.near); } else if(near.hasLayer(p.near)) near.removeLayer(p.near); }
-  requestAnimationFrame(()=>{ const seen=[]; for(const p of P){ if(!near.hasLayer(p.near)) continue; const el=p.near.getElement(); if(!el) continue; const b=el.firstElementChild; b.style.visibility='';
-    const r=b.getBoundingClientRect(); if(seen.some(q=>!(r.right<q.left-4||r.left>q.right+4||r.bottom<q.top-2||r.top>q.bottom+2))) b.style.visibility='hidden'; else seen.push(r); } }); }
-/* feature labels written on the map */
-const chips=L.layerGroup().addTo(map); const chipList=[];
+/* ---------- labels ----------
+   One engine for every label on the map. Each label names a real point (its anchor) and sits next to it,
+   in the first free spot among a few candidates; a short leader appears only when the label had to move away.
+   The spot used last time is tried first, so labels stay put while panning and zooming.
+   Priority: the selected feature, the features of the open place, the names of the places, the streets. */
+const LBL=[];
+function mkLabel(kind,text,o={}){ const tag=o.click?'button':'span';
+  const icon=L.divIcon({className:'gl gl--'+kind+(o.cls?' '+o.cls:''),iconSize:null,
+    html:`<svg class="gl__ld" width="1" height="1" aria-hidden="true"></svg><${tag}${o.click?' type="button"':''} class="gl__t"${o.rot?` style="--rot:${o.rot}deg"`:''}>${esc(text)}</${tag}>`});
+  const m=L.marker(o.at||ll(0,0),{pane:kind==='st'?'streets':(kind==='zone'?'pins':'chips'),keyboard:false,interactive:!!o.click,icon,bubblingMouseEvents:false}).addTo(map);
+  if(o.click) m.on('click',o.click); m.g=Object.assign({k:kind,pos:-1,vis:false,w:0,h:0},o.data||{}); LBL.push(m); return m; }
+for(const p of P) p.zl=mkLabel('zone',p.name,{click:()=>select(p.id,{fly:'auto'}),data:{p}});
 for(const p of P) p.items.forEach((it,k)=>{ if(!it.chip) return; (it.pts||[]).forEach((pt,pi)=>{ const lab=it.chips?it.chips[pi]:it.chip; if(!lab) return;
-  const m=L.marker(ll(pt[0],pt[1]),{pane:'chips',keyboard:false,icon:L.divIcon({className:'gc-chip',iconSize:null,html:`<span class="gc-chip__in">${esc(lab)}</span>`})});
-  const tg=(pt[2]||[]).filter(t=>Math.hypot(t[0]-pt[0],t[1]-pt[1])>2); m._ld=[]; if(tg.length){ const dx=tg.reduce((a,t)=>a+t[0],0)/tg.length-pt[0]; m.options.icon.options.className='gc-chip '+(dx<0?'gc-chip--l':'gc-chip--r');
-    for(const t of tg){ m._ld.push(L.polyline([ll(pt[0],pt[1]),ll(t[0],t[1])],{pane:'leads',color:'#1c44ff',weight:1.2,interactive:false,opacity:0})); m._ld.push(L.circleMarker(ll(t[0],t[1]),{pane:'leads',radius:2.6,color:'#fff',weight:1,fillColor:'#1c44ff',fillOpacity:0,opacity:0,interactive:false})); } }
-  m.on('click',()=>{ if(cur!==p) select(p.id,{fly:false}); focusItem(p,k,pt,true); }); m._gc={p,k,pr:it.pr,t:it.title}; chips.addLayer(m); chipList.push(m); }); });
-for(const p of P){ if(!p.label) continue; const m=L.marker(ll(p.anchor[0],p.anchor[1]-16),{pane:'chips',interactive:false,keyboard:false,icon:L.divIcon({className:'gc-chip',iconSize:null,html:`<span class="gc-chip__in">${esc(p.label)}</span>`})}); m._gc={p,k:-9,pr:-1,t:''}; m._ld=[]; chips.addLayer(m); chipList.push(m); }
-const streets=L.layerGroup(); const stList=[];
-for(const s of D.streets){ const m=L.marker(ll(s.x,s.y),{pane:'streets',interactive:false,keyboard:false,icon:L.divIcon({className:'gc-st',iconSize:null,
-    html:`<span class="gc-st__in" style="transform:rotate(${s.a}deg) translate(-50%,-50%)">${esc(s.t)}</span>`})}); m._len=s.len; streets.addLayer(m); stList.push(m); }
+  const tg=(pt[2]||[]).filter(t=>Math.hypot(t[0]-pt[0],t[1]-pt[1])>2);
+  mkLabel('chip',lab,{click:()=>{ if(cur!==p) select(p.id,{fly:false}); focusItem(p,k,pt,true); },data:{p,it:k,pr:it.pr,pt,tg}}); }); });
+for(const p of P){ if(p.label) mkLabel('chip',p.label,{cls:'gl--tag',data:{p,it:-9,pr:-1,pt:[p.anchor[0],p.anchor[1]-16],tg:[]}}); }
+for(const s of D.streets) mkLabel('st',s.t,{rot:s.a,at:ll(s.x,s.y),data:{len:s.len}});
+const vis=(m,v)=>{ v=!!v; const e=m.getElement(); if(e) e.classList.toggle('is-off',!v); m.g.vis=v; };
+function dims(m){ const t=m.getElement()&&m.getElement().querySelector('.gl__t'); if(!t) return [0,0]; if(!m.g.w){ m.g.w=t.offsetWidth; m.g.h=t.offsetHeight; } return [m.g.w,m.g.h]; }
+function place(m,A,rect,lines,dot){ m.setLatLng(map.containerPointToLatLng(A)); const e=m.getElement(); if(!e) return;
+  const t=e.querySelector('.gl__t'); t.style.left=(rect.x-A.x)+'px'; t.style.top=(rect.y-A.y)+'px';
+  const sv=e.querySelector('.gl__ld'); sv.innerHTML=lines.map(([a,b])=>`<line x1="${a.x-A.x}" y1="${a.y-A.y}" x2="${b.x-A.x}" y2="${b.y-A.y}"/>`).join('')+(dot||[]).map(d=>`<circle cx="${d.x-A.x}" cy="${d.y-A.y}" r="3"/>`).join(''); }
+const near=(r,p)=>L.point(Math.max(r.x,Math.min(p.x,r.r)),Math.max(r.y,Math.min(p.y,r.b)));
+function rectAt(A,dx,dy,w,h){ return {x:A.x+dx,y:A.y+dy,r:A.x+dx+w,b:A.y+dy+h}; }
+function ring(w,h,g){ return [[g,-h/2],[-g-w,-h/2],[-w/2,-g-h],[-w/2,g],[g*.7,-g*.7-h],[-g*.7-w,-g*.7-h],[g*.7,g*.7],[-g*.7-w,g*.7]]; }
+function zoneVis(p,r,px){ let best=null; for(const part of p.parts){ const o=clipPoly(part,r), g=o&&centroid(o); if(g&&(!best||g[2]>best.g[2])) best={o,g}; }
+  if(!best) return null; let q=[best.g[0],best.g[1]]; if(!inPoly(q,best.o)){ let bd=1e9; for(const v of best.o){ const d=(v[0]-q[0])**2+(v[1]-q[1])**2; if(d<bd){ bd=d; q=v; } } }
+  let x0=1e9,x1=-1e9; for(const v of best.o){ x0=Math.min(x0,v[0]); x1=Math.max(x1,v[0]); }
+  return {q,a:best.g[2]*px*px,wpx:(x1-x0)*px}; }
+let laying=false;
+function layout(){ if(laying) return; laying=true; try{
+  const S=map.getSize(), W=S.x, H=S.y, M=6, mr=$('#map').getBoundingClientRect(), taken=[];
+  for(const s of ['.sw','.x-btn','.tools','#lg','.sec-btn','.lg-btn']){ const e=$(s); if(!e||e.hidden||!e.offsetParent) continue; const r=e.getBoundingClientRect(); if(r.width&&r.height) taken.push({x:r.left-mr.left-6,y:r.top-mr.top-6,r:r.right-mr.left+6,b:r.bottom-mr.top+6}); }
+  if(!desk.matches) taken.push({x:0,y:0,r:W,b:Math.max(0,($('.top').getBoundingClientRect().bottom-mr.top)+4)});
+  const fits=r=>r.x>=M&&r.y>=M&&r.r<=W-M&&r.b<=H-M&&!taken.some(q=>r.x<q.r+3&&r.r>q.x-3&&r.y<q.b+2&&r.b>q.y-2);
+  const tryPlace=(m,A,cands,lead,dots,force)=>{ const [w,h]=dims(m); if(!w){ vis(m,false); return false; }
+    const order=m.g.pos>=0&&m.g.pos<cands.length?[m.g.pos,...cands.keys()]:[...cands.keys()];
+    for(const i of order){ const c=cands[i]; if(!c) continue; const r=rectAt(A,c[0],c[1],w,h);
+      if(fits(r)||force){ taken.push(r); m.g.pos=i; const ls=[]; if(lead){ for(const T of (dots&&dots.length?dots:[A])){ const n=near(r,T); if(n.distanceTo(T)>6) ls.push([n,T]); } }
+        place(m,A,r,ls,lead?dots:null); vis(m,true); return true; } }
+    m.g.pos=-1; vis(m,false); return false; };
+  const a=map.containerPointToLatLng([0,0]), c=map.containerPointToLatLng([W,H]), pa=ul(a), pc=ul(c);
+  const view=[Math.min(pa[0],pc[0]),Math.min(pa[1],pc[1]),Math.max(pa[0],pc[0]),Math.max(pa[1],pc[1])];
+  const px=Math.abs(map.latLngToContainerPoint(ll(1,0)).x-map.latLngToContainerPoint(ll(0,0)).x);
+  const P2=(x,y)=>map.latLngToContainerPoint(ll(x,y));
+  // 1. features of the open place
+  const chipsOn=state!=='oggi'&&cur; let curW=0; if(cur){ const v=zoneVis(cur,view,px); curW=v?v.wpx:0; }
+  const chips=LBL.filter(m=>m.g.k==='chip').sort((x,y)=>((x.g.p===cur&&x.g.it===selK)?-1:0)-((y.g.p===cur&&y.g.it===selK)?-1:0)||x.g.pr-y.g.pr);
+  for(const m of chips){ const sel=m.g.p===cur&&m.g.it===selK; const e=m.getElement(); if(e) e.classList.toggle('is-sel',sel);
+    if(!chipsOn||m.g.p!==cur||curW<150){ vis(m,false); continue; }
+    const pt=P2(m.g.pt[0],m.g.pt[1]);
+    if(m.g.tg.length){ const T=m.g.tg.map(t=>P2(t[0],t[1])); const A=T[0]; if(A.x<0||A.y<0||A.x>W||A.y>H){ vis(m,false); continue; }
+      const [w,h]=dims(m); const d=pt.subtract(A); const cands=[]; if(Math.hypot(d.x,d.y)<110) cands.push([d.x-w/2,d.y-h/2]);
+      cands.push(...ring(w,h,9),...ring(w,h,26)); tryPlace(m,A,cands,true,T,sel); }
+    else { if(pt.x<0||pt.y<0||pt.x>W||pt.y>H){ vis(m,false); continue; } const [w,h]=dims(m);
+      tryPlace(m,pt,[[-w/2,-h/2],[-w/2,-h/2-h-2],[-w/2,h/2+2],[-w-6,-h/2],[6,-h/2]],false,null,sel); } }
+  // 2. names of the places
+  for(const p of P){ const m=p.zl; if(cur===p){ vis(m,false); continue; } const v=zoneVis(p,view,px); if(!v){ vis(m,false); continue; }
+    const [w,h]=dims(m); if(!w){ vis(m,false); continue; }
+    if(v.a>=7000&&v.wpx>w+20){ const A=P2(v.q[0],v.q[1]); tryPlace(m,A,[[-w/2,-h/2],[-w/2,-h*1.6],[-w/2,h*.6],[-w-8,-h/2],[8,-h/2]],false,null,false); }
+    else { const an=P2(p.anchor[0],p.anchor[1]); const A=(an.x>0&&an.y>0&&an.x<W&&an.y<H)?an:P2(v.q[0],v.q[1]);
+      tryPlace(m,A,[...ring(w,h,12),...ring(w,h,34),...ring(w,h,60)],true,[A],false); } }
+  // 3. streets
+  const z=map.getZoom(); for(const m of LBL){ if(m.g.k!=='st') continue; const need=m.g.len>=900?-1.4:m.g.len>=350?-0.8:m.g.len>=160?0:0.6;
+    const e=m.getElement(); if(!e||z<need){ vis(m,false); continue; } const A=map.latLngToContainerPoint(m.getLatLng());
+    if(A.x<0||A.y<0||A.x>W||A.y>H){ vis(m,false); continue; } vis(m,true); const r0=e.querySelector('.gl__t').getBoundingClientRect();
+    const r={x:r0.left-mr.left,y:r0.top-mr.top,r:r0.right-mr.left,b:r0.bottom-mr.top}; if(fits(r)) taken.push(r); else vis(m,false); }
+ } finally { laying=false; } }
+const cull=()=>requestAnimationFrame(layout);
 
 /* ---------- state ---------- */
 let state='domani', cur=null, selK=-1;
-function setState(s){ state=s; root.dataset.state=s; const sw=$('.sw'); sw.setAttribute('aria-checked',s==='oggi'); requestAnimationFrame(()=>cull()); }
+function setState(s){ state=s; root.dataset.state=s; const sw=$('.sw'); sw.setAttribute('aria-checked',s==='oggi'); cull(); }
 $('.sw').addEventListener('click',()=>setState(state==='oggi'?'domani':'oggi'));
-function refresh(){ placeTxt();
+function refresh(){
   const z=map.getZoom(), home=!cur; root.dataset.tier=z<0.7?'mid':'near';
-  for(const p of P){ p.poly.setStyle(home||(p.label&&p===cur)?{opacity:.9,fillOpacity:.22,weight:1.5}:p!==cur?{opacity:.75,fillOpacity:.18,weight:1.5}:{opacity:0,fillOpacity:0,weight:1.5}); }
-  nearUpdate();
-  if(home){ if(!map.hasLayer(hot)) hot.addTo(map); } else if(map.hasLayer(hot)) map.removeLayer(hot);
-  if(z>=-1.4){ if(!map.hasLayer(streets)) streets.addTo(map); } else if(map.hasLayer(streets)) map.removeLayer(streets);
-  requestAnimationFrame(cull);
+  for(const p of P){ p.poly.setStyle(home?{opacity:.85,fillOpacity:.14,weight:1.5}:p!==cur?{opacity:.55,fillOpacity:.06,weight:1.2}:{opacity:0,fillOpacity:0,weight:1.5}); }
+  cull();
 }
-function cull(){
-  const z=map.getZoom(), b=map.getBounds().pad(0.05), taken=[];
-  const hit=r=>taken.some(q=>!(r.right<q.left-3||r.left>q.right+3||r.bottom<q.top-1||r.top>q.bottom+1));
-  $$('.gc-hot__in').forEach(e=>taken.push(e.getBoundingClientRect()));
-  const mine=m=>m._gc.p===cur||!!(cur&&cur.borrow&&m._gc.p.id===cur.borrow.frm&&cur.borrow.titles.includes(m._gc.t));
-  const pr=m=>(m._gc.p===cur&&m._gc.k===selK?0:mine(m)?1:2);
-  for(const m of [...chipList].sort((a,c)=>pr(a)-pr(c)||a._gc.pr-c._gc.pr)){ const el=m.getElement(); if(!el) continue; const sel=pr(m)===0; el.classList.toggle('is-sel',sel); let on=state!=='oggi';
-    if(!on||!cur||!mine(m)||!b.contains(m.getLatLng())) on=false;
-    else { const r=el.firstElementChild.getBoundingClientRect(); if(hit(r)&&!sel) on=false; else taken.push(r); }
-    el.classList.toggle('is-off',!on); m._ld.forEach(x=>x.setStyle({opacity:on?1:0,fillOpacity:on&&x instanceof L.CircleMarker?1:0})); }
-  if(map.hasLayer(streets)) for(const m of stList){ const el=m.getElement(); if(!el) continue; const need=m._len>=900?-1.4:m._len>=350?-0.8:m._len>=160?0:0.6;
-    if(z<need||!b.contains(m.getLatLng())){ el.classList.add('is-off'); continue; }
-    const r=el.firstElementChild.getBoundingClientRect(); if(hit(r)) el.classList.add('is-off'); else { el.classList.remove('is-off'); taken.push(r); } }
-}
-map.on('zoomend moveend',refresh);
+map.on('zoomend moveend',refresh); map.on('resize',()=>{ LBL.forEach(m=>{ m.g.w=0; }); cull(); });
 let homeZ=-3;
 function free(){ clearTimeout(limit.t); map.setMaxBounds(BB([X0,Y0,X1,Y1])); map.options.maxBoundsViscosity=0.9; map.setMinZoom(-3); }
 function limit(p,wait){ clearTimeout(limit.t); limit.t=setTimeout(()=>{ if(cur!==p) return; const a=p.full||p.view, v=p.view; let b=[Math.min(a[0],v[0]),Math.min(a[1],v[1]),Math.max(a[2],v[2]),Math.max(a[3],v[3])]; const mx=(b[2]-b[0])*0.2+40, my=(b[3]-b[1])*0.2+40; b=[b[0]-mx,b[1]-my,b[2]+mx,b[3]+my];
@@ -220,9 +233,9 @@ $('.menu__close').addEventListener('click',()=>menu.close());
 $('.zb-in')?.addEventListener('click',()=>map.zoomIn()); $('.zb-out')?.addEventListener('click',()=>map.zoomOut());
 $('.brand').addEventListener('click',e=>{ e.preventDefault(); home(); });
 function fitMin(){}
-map.fitBounds(BB(homeB()),{animate:false}); fitMin(); chipList.forEach(m=>m._ld.forEach(x=>x.addTo(map))); homeZ=map.getBoundsZoom(BB(homeB()),false,L.point(24,24)); setState('domani');
+map.fitBounds(BB(homeB()),{animate:false}); fitMin(); homeZ=map.getBoundsZoom(BB(homeB()),false,L.point(24,24)); setState('domani');
 const alias=h=>h==='via-accademia'?'san-materno':h; const h0=alias(location.hash.slice(1)); if(byId[h0]) select(h0,{animate:false}); else home({animate:false});
 addEventListener('resize',()=>{ map.invalidateSize(); fitMin(); if(!cur) go(homeB(),{animate:false,maxZoom:0}); });
 addEventListener('hashchange',()=>{ const h=alias(location.hash.slice(1)); if(byId[h]&&byId[h]!==cur) select(h); });
-if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>requestAnimationFrame(cull));
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ LBL.forEach(m=>{ m.g.w=0; }); cull(); });
 })();

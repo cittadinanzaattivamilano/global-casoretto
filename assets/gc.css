@@ -439,3 +439,24 @@ body{ background:#fff; word-spacing:normal }
 .c-credit{ display:block; margin-top:4px; font-size:11.5px; line-height:15px; opacity:.75 }
 .c-media + .c-media{ margin-top:20px }
 .c-media__dl{ margin:0; padding:8px 10px; border-top:1px solid var(--blue) }
+
+/* labels engine */
+.gl{ background:none; border:0; transition:opacity .2s }
+.gl.is-off{ opacity:0; pointer-events:none!important }
+.gl.is-off .gl__t{ pointer-events:none }
+.gl__t{ position:absolute; left:0; top:0; display:block; white-space:nowrap; font-weight:700; border:0; border-radius:0; margin:0; cursor:pointer }
+.gl__ld{ position:absolute; left:0; top:0; overflow:visible; pointer-events:none }
+.gl__ld line{ stroke:var(--blue); stroke-width:1.2 }
+.gl__ld circle{ fill:var(--blue); stroke:#fff; stroke-width:1.5 }
+.gl--zone .gl__t{ padding:5px 9px; font-size:13px; line-height:18px; background:var(--blue); color:#fff }
+.gl--zone .gl__t:hover{ background:var(--blue-d) }
+[data-mode="place"] .gl--zone .gl__t{ padding:4px 8px; font-size:12.5px; line-height:17px }
+.gl--chip .gl__t{ padding:1px 5px; font-size:12px; line-height:1.25; color:var(--blue); background:none; text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff,0 0 2px #fff }
+.gl--chip .gl__t:hover{ background:#fff; text-shadow:none }
+.gl--chip.is-sel .gl__t{ background:var(--blue); color:#fff; text-shadow:none }
+.gl--chip.is-sel{ z-index:700!important }
+.gl--tag .gl__t{ cursor:default }
+.gl--st .gl__t{ font-family:var(--micro); font-size:12px; line-height:1; letter-spacing:.06em; text-transform:uppercase; color:var(--blue); transform:rotate(var(--rot)) translate(-50%,-50%); transform-origin:0 0; cursor:default; pointer-events:none }
+[data-state="oggi"] .gl--chip{ display:none }
+.gl__t:focus-visible{ outline:2px solid var(--blue-d); outline-offset:2px }
+@media (max-width:899px){ .gl--zone .gl__t{ padding:4px 7px; font-size:12px; line-height:16px } }
