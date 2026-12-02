@@ -5,7 +5,7 @@
 <base href="../">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
-<title>Prova · Global Casoretto</title>
+<title>Global Casoretto · come potrebbe cambiare il quartiere</title>
 <meta name="description" content="Come potrebbe cambiare il Casoretto, a Milano: otto idee tra piazze senza auto, strade più sicure e più alberi. Una mappa da esplorare, oggi e domani.">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website"><meta property="og:title" content="Global Casoretto"><meta property="og:description" content="Come potrebbe cambiare il Casoretto, a Milano: otto idee tra piazze senza auto, strade più sicure e più alberi. Una mappa da esplorare, oggi e domani."><meta property="og:image" content="https://cittadinanzaattivamilano.github.io/global-casoretto/assets/og.png"><meta property="og:locale" content="it_IT">
@@ -14,21 +14,22 @@
 <link rel="preload" href="assets/fonts/Cami01-Text-Regular.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/Cami01-Text-Bold.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/Cami01-Banner.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/Cami02-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/vendor/maplibre-gl.css?v=1">
 <link rel="stylesheet" href="assets/gc.css?v=1796243000">
-<link rel="stylesheet" href="assets/gc-ml.css?v=2">
+<link rel="stylesheet" href="assets/gc2.css?v=1">
 
 </head>
-<body data-state="domani" data-mode="intro" data-tier="mid">
-<div class="app">
-<header class="top">
-<a class="brand" href="./" aria-label="Global Casoretto, torna all'inizio"><span class="wm-g">Global</span> <span class="wm-c">Casoretto</span></a>
-<button class="rbtn menu-btn" type="button" aria-label="Menu: tutti i luoghi, tavole da scaricare, informazioni"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+<body class="g2" data-view="index" data-state="domani">
+<header class="g2-top">
+<a class="brand" href="prova/" aria-label="Global Casoretto, torna all'inizio"><span class="wm-g">Global</span> <span class="wm-c">Casoretto</span></a>
+<button class="rbtn menu-btn" type="button" aria-label="Menu: tutti i luoghi, tavole da scaricare, informazioni"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5h14M3 10h14M3 14.5h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
 </header>
-<div class="mapwrap">
-<div id="map" role="application" aria-label="Mappa del Casoretto con gli interventi proposti"></div>
-<button class="sw" type="button" role="switch" aria-checked="false" aria-label="Mostra com'è oggi"><span class="sw__k"></span><span>Com'è oggi</span></button>
-<div class="tools"><button class="rbtn home-btn" type="button" aria-label="Vista d'insieme" title="Vista d'insieme"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="rbtn zb zb-in" type="button" aria-label="Ingrandisci"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><button class="rbtn zb zb-out" type="button" aria-label="Riduci"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
-<button class="lg-btn" type="button" aria-expanded="false" aria-controls="lg">Legenda</button>
-<div class="lg" id="lg"><ul>
+<main>
+<section class="v-index" id="v-index" aria-label="Gli interventi">
+<div class="ix-map"><div id="map-ix" class="g2-map" role="application" aria-label="Mappa del Casoretto: tocca una zona per aprirla"></div></div>
+<div class="ix-body" id="ix-body"></div>
+</section>
+<article class="v-page" id="v-page" hidden></article>
+</main>
+<template id="lg-tpl"><div class="lg"><ul>
 <li><i style="background:#bdf2f4"></i>Verde e aiuole</li>
 <li><i class="c" style="background:rgba(28,68,255,.28);border:1px solid rgba(28,68,255,.5)"></i>Albero nuovo</li>
 <li><i class="c" style="background:rgba(28,68,255,.06);border:1px solid rgba(28,68,255,.35)"></i>Albero esistente</li>
@@ -38,17 +39,8 @@
 <li><i style="background:#f1f4ff;border:1px dotted #1c44ff"></i>Corsia lenta, 10 km/h</li>
 <li><i class="c" style="background:#1c44ff;transform:scale(.6)"></i>Tavolino con ombrellone</li>
 <li><i style="background:#cdd6ff"></i>Edifici</li>
-</ul></div>
-<button class="sec-btn" type="button" hidden><svg viewBox="0 0 28 16" aria-hidden="true"><path d="M1 15H27M3 15V4M25 15V4M7 15v-3h3v3M18 15v-4h4v4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="6" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14 9.6V15" stroke="currentColor" stroke-width="1.6"/></svg><span>Vedi la sezione</span></button>
-<button class="x-btn rbtn" type="button" aria-label="Torna alla visione d'insieme" hidden><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
-<p class="toast" role="status"></p>
-</div>
-<section class="sheet" aria-label="Scheda">
-<button class="sheet__handle" type="button" aria-label="Allarga o riduci la scheda"></button>
-<div class="sheet__body" id="card"></div>
-<div class="sheet__nav" id="nav"></div>
-</section>
-</div>
+</ul></div></template>
+<p class="toast g2-toast" role="status"></p>
 <dialog class="menu" id="menu" aria-label="Menu">
 <div class="menu__in">
 <div class="menu__top"><span class="brand" style="border:0;padding:0"><span class="wm-g">Global</span> <span class="wm-c">Casoretto</span></span><button class="rbtn menu__close" type="button" aria-label="Chiudi il menu"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
@@ -65,9 +57,8 @@
 </div>
 </dialog>
 <dialog class="zoom" id="zoom" aria-label="Immagine a schermo intero"><button class="rbtn zoom__x" type="button" aria-label="Chiudi"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><div class="zoom__vp"><img alt=""></div></dialog>
-<noscript><p style="position:fixed;inset:auto 0 0 0;background:#fff;padding:16px;margin:0">Per esplorare la mappa serve JavaScript. Le tavole si possono scaricare da <a href="tavole/global-casoretto-tavole.pdf">qui (PDF)</a>.</p></noscript>
 <script src="assets/vendor/maplibre-gl.js?v=1"></script>
 <script src="assets/data.js?v=1796243000"></script>
-<script src="assets/gc-ml.js?v=3"></script>
+<script src="assets/gc2.js?v=1"></script>
 </body>
 </html>
