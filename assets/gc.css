@@ -460,3 +460,15 @@ body{ background:#fff; word-spacing:normal }
 [data-state="oggi"] .gl--chip{ display:none }
 .gl__t:focus-visible{ outline:2px solid var(--blue-d); outline-offset:2px }
 @media (max-width:899px){ .gl--zone .gl__t{ padding:4px 7px; font-size:12px; line-height:16px } }
+
+/* legend behind a button, on every screen */
+.lg-btn{ display:block!important; position:absolute; z-index:26; top:auto!important; left:16px; bottom:18px; height:34px; padding:0 12px; background:#fff; color:var(--blue); border:1px solid var(--blue); border-radius:0; font-size:13px; font-weight:700 }
+[data-lg="1"] .lg-btn{ background:var(--blue); color:#fff }
+#lg,[data-mode] #lg{ display:none!important; position:absolute; z-index:26; top:auto!important; left:16px; bottom:60px; max-height:calc(100% - 140px); overflow:auto }
+[data-lg="1"] #lg{ display:block!important }
+@media (max-width:899px){ .lg-btn{ left:10px; bottom:12px; height:32px; font-size:12.5px } #lg,[data-mode] #lg{ left:10px; bottom:52px } [data-mode="home"] .lg-btn,[data-mode="home"] #lg{ display:none!important } }
+/* card and map linked */
+.c-items li.is-hov .c-item{ background:var(--tint2); box-shadow:-10px 0 0 var(--tint2),10px 0 0 var(--tint2) }
+.gl--chip.is-hov .gl__t{ background:var(--blue); color:#fff; text-shadow:none }
+.gl--chip.is-hov{ z-index:690!important }
+@media (max-width:899px){ #lg,[data-mode] #lg{ right:10px; max-height:calc(100% - 128px); padding:10px } #lg ul{ grid-template-columns:1fr 1fr; gap:6px 10px } #lg li{ font-size:12px } }

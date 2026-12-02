@@ -59,10 +59,14 @@ function mkLabel(kind,text,o={}){ const tag=o.click?'button':'span';
     html:`<svg class="gl__ld" width="1" height="1" aria-hidden="true"></svg><${tag}${o.click?' type="button"':''} class="gl__t"${o.rot?` style="--rot:${o.rot}deg"`:''}>${esc(text)}</${tag}>`});
   const m=L.marker(o.at||ll(0,0),{pane:kind==='st'?'streets':(kind==='zone'?'pins':'chips'),keyboard:false,interactive:!!o.click,icon,bubblingMouseEvents:false}).addTo(map);
   if(o.click) m.on('click',o.click); m.g=Object.assign({k:kind,pos:-1,vis:false,w:0,h:0},o.data||{}); LBL.push(m); return m; }
+for(const p of P){ p.rank={}; [...new Set(p.items.map((it,k)=>it.chip&&it.pts&&it.pts.length?k:-1).filter(k=>k>=0))].sort((a,b)=>p.items[a].pr-p.items[b].pr).forEach((k,i)=>{ p.rank[k]=i; }); p.rank[-9]=0; }
+let hovK=-1;
+function hoverItem(k,fromMap){ if(hovK===k) return; hovK=k; if(cur) $$('.c-items li',card).forEach(li=>li.classList.toggle('is-hov',li.id==='it-'+k)); cull(); }
 for(const p of P) p.zl=mkLabel('zone',p.name,{click:()=>select(p.id,{fly:'auto'}),data:{p}});
 for(const p of P) p.items.forEach((it,k)=>{ if(!it.chip) return; (it.pts||[]).forEach((pt,pi)=>{ const lab=it.chips?it.chips[pi]:it.chip; if(!lab) return;
   const tg=(pt[2]||[]).filter(t=>Math.hypot(t[0]-pt[0],t[1]-pt[1])>2);
-  mkLabel('chip',lab,{click:()=>{ if(cur!==p) select(p.id,{fly:false}); focusItem(p,k,pt,true); },data:{p,it:k,pr:it.pr,pt,tg}}); }); });
+  const m=mkLabel('chip',lab,{click:()=>{ if(cur!==p) select(p.id,{fly:false}); focusItem(p,k,pt,true); },data:{p,it:k,pr:it.pr,pt,tg}});
+  m.on('mouseover',()=>{ if(cur===p) hoverItem(k,true); }); m.on('mouseout',()=>{ if(hovK===k) hoverItem(-1,true); }); }); });
 for(const p of P){ if(p.label) mkLabel('chip',p.label,{cls:'gl--tag',data:{p,it:-9,pr:-1,pt:[p.anchor[0],p.anchor[1]-16],tg:[]}}); }
 for(const s of D.streets) mkLabel('st',s.t,{rot:s.a,at:ll(s.x,s.y),data:{len:s.len}});
 const vis=(m,v)=>{ v=!!v; const e=m.getElement(); if(e) e.classList.toggle('is-off',!v); m.g.vis=v; };
@@ -94,10 +98,13 @@ function layout(){ if(laying) return; laying=true; try{
   const px=Math.abs(map.latLngToContainerPoint(ll(1,0)).x-map.latLngToContainerPoint(ll(0,0)).x);
   const P2=(x,y)=>map.latLngToContainerPoint(ll(x,y));
   // 1. features of the open place
-  const chipsOn=state!=='oggi'&&cur; let curW=0; if(cur){ const v=zoneVis(cur,view,px); curW=v?v.wpx:0; }
-  const chips=LBL.filter(m=>m.g.k==='chip').sort((x,y)=>((x.g.p===cur&&x.g.it===selK)?-1:0)-((y.g.p===cur&&y.g.it===selK)?-1:0)||x.g.pr-y.g.pr);
-  for(const m of chips){ const sel=m.g.p===cur&&m.g.it===selK; const e=m.getElement(); if(e) e.classList.toggle('is-sel',sel);
-    if(!chipsOn||m.g.p!==cur||curW<150){ vis(m,false); continue; }
+  const chipsOn=state!=='oggi'&&cur; let curW=0, lim=0; if(cur){ const v=zoneVis(cur,view,px); curW=v?v.wpx:0;
+    /* details appear with zoom: near the fit of the place the 4 main features, closer 8, then all */
+    const rel=map.getZoom()-map.getBoundsZoom(BB(cur.view),false,L.point(24,24)); lim=rel<-0.6?2:rel<0.35?4:rel<1.1?8:99; }
+  const hi=m=>m.g.p===cur&&(m.g.it===selK||m.g.it===hovK);
+  const chips=LBL.filter(m=>m.g.k==='chip').sort((x,y)=>(hi(x)?-1:0)-(hi(y)?-1:0)||x.g.pr-y.g.pr);
+  for(const m of chips){ const sel=hi(m); const e=m.getElement(); if(e){ e.classList.toggle('is-sel',m.g.p===cur&&m.g.it===selK); e.classList.toggle('is-hov',m.g.p===cur&&m.g.it===hovK); }
+    if(!chipsOn||m.g.p!==cur||curW<150||(!sel&&(m.g.p.rank[m.g.it]??0)>=lim)){ vis(m,false); continue; }
     const pt=P2(m.g.pt[0],m.g.pt[1]);
     if(m.g.tg.length){ const T=m.g.tg.map(t=>P2(t[0],t[1])); const A=T[0]; if(A.x<0||A.y<0||A.x>W||A.y>H){ vis(m,false); continue; }
       const [w,h]=dims(m); const d=pt.subtract(A); const cands=[]; if(Math.hypot(d.x,d.y)<110) cands.push([d.x-w/2,d.y-h/2]);
@@ -142,7 +149,7 @@ const homeB=()=>D.home;
 
 /* ---------- cards ---------- */
 function openZoom(src){ const d=$('#zoom'), im=$('img',d); im.src=src; im.classList.remove('is-big'); d.showModal(); history.pushState({gcZoom:1},'',location.href); }
-function home(o={}){ free(); sheetFull(false); if(!desk.matches&&state!=='domani') setState('domani'); $('.sec-btn').hidden=true; $('.x-btn').hidden=true; cur=null; selK=-1; root.dataset.mode='home'; lock(false); document.title='Global Casoretto · come potrebbe cambiare il quartiere';
+function home(o={}){ free(); sheetFull(false); if(!desk.matches&&state!=='domani') setState('domani'); $('.sec-btn').hidden=true; $('.x-btn').hidden=true; cur=null; selK=-1; hovK=-1; root.dataset.mode='home'; lock(false); document.title='Global Casoretto · come potrebbe cambiare il quartiere';
   card.innerHTML=`${D.intro.def?`<div class="c-def"><p class="c-def__t">${esc(D.intro.def).replace(/^Global Casoretto/,'<strong>Global Casoretto</strong>')}</p></div>`:''}<p class="micro c-kick">Quartiere Casoretto · Milano, Municipio 3</p><h1 class="c-h1">${esc(D.intro.t)}</h1><p class="c-lede c-cta">${esc(D.intro.p).replace('Esplora la mappa','<strong>Esplora la mappa</strong>')}</p>
 <div class="c-key">
 <section><h2 class="micro">Più alberi</h2><dl class="c-facts" style="--n:2"><div><dt>380</dt><dd>nuovi alberi, circa</dd></div><div><dt>600</dt><dd>alberi che ci sono già, tutti conservati</dd></div></dl>
@@ -167,7 +174,6 @@ function placeHTML(p){
 <p class="c-text c-intro">${esc(p.domani)}</p>
 <dl class="c-facts" style="--n:${p.facts.length}">${facts}</dl>
 ${p.full?`<div class="c-links"><button class="c-link" data-a="full">Vedi tutta la via ${I.out}</button></div>`:''}
-<div class="c-lg"><h3 class="micro c-sub">Legenda</h3><div class="lg lg--card">${$('#lg').innerHTML}</div></div>
 <h3 class="micro c-sub">Cosa trovi</h3><ul class="c-items">${items}</ul>
 ${fig}
 ${p.media?`<h3 class="micro c-sub">Materiali</h3>${p.media.map(m=>`<figure class="c-sketch c-media"><img src="${m.src}" width="${m.w}" height="${m.h}" alt="${esc(m.cap)}" loading="lazy"><figcaption><span>${esc(m.cap)}${m.credit?`<small class="c-credit">${esc(m.credit)}</small>`:''}</span><button class="c-zoom" type="button" data-full="${m.full}">${I.out}<span>Schermo intero</span></button></figcaption>${m.pdf?`<div class="c-links c-media__dl"><a class="c-link" href="${m.pdf}" download><span>Scarica la planimetria<small>PDF</small></span>${I.dl}</a></div>`:''}</figure>`).join('')}`:''}
@@ -195,14 +201,14 @@ function sheetFull(v){ sheet.style.top=''; sheet.classList.remove('is-drag'); sh
 /* visits: GoatCounter (no cookies). Each card opened counts as an event named after the place. */
 function track(id,title){ try{ const go=()=>window.goatcounter.count({path:'scheda/'+id,title:title,event:true});
   if(window.goatcounter&&window.goatcounter.count) go(); else setTimeout(()=>{ if(window.goatcounter&&window.goatcounter.count) go(); },2500); }catch(e){} }
-function select(id,o={}){ const p=byId[id]; if(!p) return; if(cur!==p) track(id,p.title); free(); cur=p; selK=-1; root.dataset.mode='place'; lock(false); sheetFull(false); body.scrollTop=0;
+function select(id,o={}){ const p=byId[id]; if(!p) return; if(cur!==p) track(id,p.title); free(); cur=p; selK=-1; hovK=-1; root.dataset.mode='place'; lock(false); sheetFull(false); body.scrollTop=0;
   card.innerHTML=placeHTML(p); const nx=P[(p.i+1)%N];
   nav.innerHTML=`<button class="btn btn--grow" data-a="next"><span class="nx"><small>Prossimo</small>${esc(nx.name)}</span>${I.next}</button>`;
   $('[data-a="home2"]',card).onclick=()=>home();
   $$('.c-zoom',card).forEach(z=>{ z.addEventListener('click',()=>openZoom(z.dataset.full)); const im=z.closest('figure').querySelector('img'); im.style.cursor='zoom-in'; im.addEventListener('click',()=>openZoom(z.dataset.full)); });
   $('.x-btn').hidden=false;
   const sb=$('.sec-btn'); sb.hidden=!p.sec||p.id==='largo-gemito'; if(p.sec) sb.onclick=()=>openZoom(p.sec.full);
-  $$('button.c-item',card).forEach(b=>b.addEventListener('click',()=>focusItem(p,+b.dataset.k)));
+  $$('button.c-item',card).forEach(b=>{ b.addEventListener('click',()=>focusItem(p,+b.dataset.k)); b.addEventListener('mouseenter',()=>hoverItem(+b.dataset.k)); b.addEventListener('mouseleave',()=>hoverItem(-1)); b.addEventListener('focus',()=>hoverItem(+b.dataset.k)); b.addEventListener('blur',()=>hoverItem(-1)); });
   const fb=$('[data-a="full"]',card); if(fb) fb.onclick=()=>go(p.full,{maxZoom:1});
   $('[data-a="next"]',nav).onclick=()=>select(nx.id);
   body.scrollTop=0; history.replaceState(null,'','#'+id); document.title=p.title+' · Global Casoretto';
@@ -225,6 +231,7 @@ $('.zoom__x').addEventListener('click',()=>$('#zoom').close());
 $('#zoom').addEventListener('close',()=>{ if(history.state&&history.state.gcZoom) history.back(); });
 addEventListener('popstate',()=>{ const d=$('#zoom'); if(d.open) d.close(); }); $('#zoom img').addEventListener('click',e=>e.currentTarget.classList.toggle('is-big'));
 $('.x-btn').addEventListener('click',()=>home());
+const lgb=$('.lg-btn'); lgb.addEventListener('click',()=>{ const on=root.dataset.lg!=='1'; root.dataset.lg=on?'1':'0'; lgb.setAttribute('aria-expanded',on); cull(); });
 const menu=$('#menu');
 
 $('.menu-btn').addEventListener('click',()=>{ $('#menu-list').innerHTML=`<ul class="c-list">${P.map(p=>`<li><button class="c-row" data-go="${p.id}"><span><strong>${esc(p.title)}</strong><span class="t">${esc(p.tag)}</span></span>${I.next}</button></li>`).join('')}</ul>`;
