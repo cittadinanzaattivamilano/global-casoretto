@@ -34,10 +34,11 @@ const INTER=['dragging','touchZoom','scrollWheelZoom','doubleClickZoom','boxZoom
 function lock(v){ INTER.forEach(k=>map[k]&&map[k][v?'disable':'enable']()); root.dataset.lock=v?'1':'0'; }
 
 const byId={}; P.forEach((p,i)=>{ p.i=i; byId[p.id]=p; });
-const order=['via-porpora','viale-lombardia','via-teodosio','via-casoretto','piazza-durante','largo-gemito','san-materno','via-accademia','cinema'].filter(i=>byId[i]);
+const order=['via-porpora','viale-lombardia','via-teodosio','via-casoretto','piazza-durante','largo-gemito','san-materno','cinema'].filter(i=>byId[i]);
 for(const id of order){ const p=byId[id];
-  p.poly=L.polygon(p.dom.map(q=>ll(q[0],q[1])),{color:'#1c44ff',weight:1.5,fillColor:'#1c44ff',fillOpacity:.2,className:'gc-dom',bubblingMouseEvents:false}).addTo(map);
-  p.poly.on('click',()=>{ if(cur!==p) select(p.id); }); }
+  p.parts=Array.isArray(p.dom[0][0])?p.dom:[p.dom];
+  p.poly=L.polygon(p.parts.map(r=>r.map(q=>ll(q[0],q[1]))),{color:'#1c44ff',weight:1.5,fillColor:'#1c44ff',fillOpacity:.2,className:'gc-dom',bubblingMouseEvents:false}).addTo(map);
+  p.poly.on('click',()=>{ if(cur!==p) select(p.id,{fly:'auto'}); }); }
 /* hotspot labels of the overview (with a leader to the place) */
 const hot=L.layerGroup().addTo(map);
 const txtL=[];
@@ -45,23 +46,24 @@ for(const p of P){ const txt=!desk.matches&&p.labm&&p.labm[2];
   if(txt){ const A=ll(p.anchor[0],p.anchor[1]);
     const ln=L.polyline([A,A],{pane:'leads',color:'#1c44ff',weight:1.2,interactive:false}), dt=L.circleMarker(A,{pane:'leads',radius:4,color:'#ffffff',fillColor:'#1c44ff',fillOpacity:1,weight:1.5,interactive:false});
     const m=L.marker(A,{pane:'pins',keyboard:false,icon:L.divIcon({className:'gc-hot gc-hot--txt gc-hot--'+txt,iconSize:null,html:`<button class="gc-hot__in" type="button">${esc(p.name)}</button>`})});
-    m.on('click',()=>select(p.id)); hot.addLayer(ln); hot.addLayer(dt); hot.addLayer(m); txtL.push({p,A,ln,m,d:p.labm}); continue; }
+    m.on('click',()=>select(p.id,{fly:'auto'})); hot.addLayer(ln); hot.addLayer(dt); hot.addLayer(m); txtL.push({p,A,ln,m,d:p.labm}); continue; }
   if(Math.hypot(p.lab[0]-p.anchor[0],p.lab[1]-p.anchor[1])>30){ hot.addLayer(L.polyline([ll(p.lab[0],p.lab[1]),ll(p.anchor[0],p.anchor[1])],{pane:'leads',color:'#1c44ff',weight:1.5,interactive:false}));
     hot.addLayer(L.circleMarker(ll(p.anchor[0],p.anchor[1]),{pane:'leads',radius:5,color:'#ffffff',fillColor:'#1c44ff',fillOpacity:1,weight:2,interactive:false})); }
   const m=L.marker(ll(p.lab[0],p.lab[1]),{pane:'pins',keyboard:false,icon:L.divIcon({className:'gc-hot',iconSize:null,html:`<button class="gc-hot__in" type="button">${esc(p.name)}</button>`})});
-  m.on('click',()=>select(p.id)); hot.addLayer(m); }
+  m.on('click',()=>select(p.id,{fly:'auto'})); hot.addLayer(m); }
 function placeTxt(){ if(!txtL.length) return; try{ for(const o of txtL){ const c=map.latLngToContainerPoint(o.A), q=map.containerPointToLatLng(c.add([o.d[0],o.d[1]])); o.m.setLatLng(q); o.ln.setLatLngs([q,o.A]); } }catch(e){} }
 map.on('zoomend viewreset resize',placeTxt);
 /* in a place: the other places stay visible as hotspots (blue area + name), a click moves there */
 const near=L.layerGroup().addTo(map);
 for(const p of P){ p.near=L.marker(ll(p.anchor[0],p.anchor[1]),{pane:'pins',keyboard:false,icon:L.divIcon({className:'gc-hot gc-hot--near',iconSize:null,html:`<button class="gc-hot__in" type="button">${esc(p.name)}</button>`})});
-  p.near.on('click',()=>select(p.id)); }
+  p.near.on('click',()=>select(p.id,{fly:'auto'})); }
 function clipPoly(pts,r){ const E=[[0,r[0],1],[0,r[2],-1],[1,r[1],1],[1,r[3],-1]]; let o=pts;
   for(const [ax,v,sg] of E){ const inp=o; o=[]; const ins=q=>sg*(q[ax]-v)>=0;
     for(let i=0;i<inp.length;i++){ const a=inp[i], c=inp[(i+1)%inp.length], ia=ins(a), ic=ins(c);
       if(ia) o.push(a); if(ia!==ic){ const t=(v-a[ax])/(c[ax]-a[ax]); o.push([a[0]+t*(c[0]-a[0]),a[1]+t*(c[1]-a[1])]); } }
     if(o.length<3) return null; }
   return o; }
+function inPoly(q,P,edge){ let c=false; for(let i=0,j=P.length-1;i<P.length;j=i++){ const a=P[i],b=P[j]; if(((a[1]>q[1])!==(b[1]>q[1]))&&(q[0]<(b[0]-a[0])*(q[1]-a[1])/(b[1]-a[1])+a[0])) c=!c; } return c||!!edge; }
 function centroid(o){ let A=0,cx=0,cy=0; for(let i=0;i<o.length;i++){ const a=o[i], c=o[(i+1)%o.length], k=a[0]*c[1]-c[0]*a[1]; A+=k; cx+=(a[0]+c[0])*k; cy+=(a[1]+c[1])*k; }
   return Math.abs(A)<1e-6?null:[cx/(3*A),cy/(3*A),Math.abs(A)/2]; }
 function nearUpdate(){ if(!cur){ near.clearLayers(); return; }
@@ -69,8 +71,8 @@ function nearUpdate(){ if(!cur){ near.clearLayers(); return; }
   const a=map.containerPointToLatLng([mxp,myp+(desk.matches?0:70)]), c=map.containerPointToLatLng([sz.x-mxp,sz.y-myp]);
   const pa=ul(a), pc=ul(c), r=[Math.min(pa[0],pc[0]),Math.min(pa[1],pc[1]),Math.max(pa[0],pc[0]),Math.max(pa[1],pc[1])];
   const px=Math.abs(map.latLngToContainerPoint(ll(1,0)).x-map.latLngToContainerPoint(ll(0,0)).x);
-  for(const p of P){ let ok=false; if(p!==cur&&!(cur.borrow&&cur.borrow.frm===p.id)){ const o=clipPoly(p.dom,r), g=o&&centroid(o);
-      if(g&&g[2]*px*px>1400){ p.near.setLatLng(ll(g[0],g[1])); ok=true; } }
+  for(const p of P){ let ok=false; if(p!==cur&&!(cur.borrow&&cur.borrow.frm===p.id)){ let o=null,g=null; for(const part of p.parts){ const oo=clipPoly(part,r), gg=oo&&centroid(oo); if(gg&&(!g||gg[2]>g[2])){ o=oo; g=gg; } }
+      if(g&&g[2]*px*px>1400){ let q=[g[0],g[1]]; if(!inPoly(q,o)){ let bd=1e9; for(const v of o){ const d=(v[0]-g[0])**2+(v[1]-g[1])**2; if(d<bd){ bd=d; q=v; } } } p.near.setLatLng(ll(q[0],q[1])); ok=true; } }
     if(ok){ if(!near.hasLayer(p.near)) near.addLayer(p.near); } else if(near.hasLayer(p.near)) near.removeLayer(p.near); }
   requestAnimationFrame(()=>{ const seen=[]; for(const p of P){ if(!near.hasLayer(p.near)) continue; const el=p.near.getElement(); if(!el) continue; const b=el.firstElementChild; b.style.visibility='';
     const r=b.getBoundingClientRect(); if(seen.some(q=>!(r.right<q.left-4||r.left>q.right+4||r.bottom<q.top-2||r.top>q.bottom+2))) b.style.visibility='hidden'; else seen.push(r); } }); }
@@ -127,13 +129,13 @@ const homeB=()=>D.home;
 
 /* ---------- cards ---------- */
 function openZoom(src){ const d=$('#zoom'), im=$('img',d); im.src=src; im.classList.remove('is-big'); d.showModal(); history.pushState({gcZoom:1},'',location.href); }
-function home(o={}){ free(); sheetFull(false); if(!desk.matches&&state!=='domani') setState('domani'); $('.sec-btn').hidden=true; $('.x-btn').hidden=true; cur=null; selK=-1; root.dataset.mode='home'; lock(true); document.title='Global Casoretto · come potrebbe cambiare il quartiere';
+function home(o={}){ free(); sheetFull(false); if(!desk.matches&&state!=='domani') setState('domani'); $('.sec-btn').hidden=true; $('.x-btn').hidden=true; cur=null; selK=-1; root.dataset.mode='home'; lock(false); document.title='Global Casoretto · come potrebbe cambiare il quartiere';
   card.innerHTML=`${D.intro.def?`<div class="c-def"><p class="c-def__t">${esc(D.intro.def).replace(/^Global Casoretto/,'<strong>Global Casoretto</strong>')}</p></div>`:''}<p class="micro c-kick">Quartiere Casoretto · Milano, Municipio 3</p><h1 class="c-h1">${esc(D.intro.t)}</h1><p class="c-lede c-cta">${esc(D.intro.p).replace('Esplora la mappa','<strong>Esplora la mappa</strong>')}</p>
 <div class="c-key">
 <section><h2 class="micro">Più alberi</h2><dl class="c-facts" style="--n:2"><div><dt>380</dt><dd>nuovi alberi, circa</dd></div><div><dt>600</dt><dd>alberi che ci sono già, tutti conservati</dd></div></dl>
 <p>Nessun albero viene tolto. Via Porpora, oggi senza alberi lungo la strada, ne riceve circa 190; via Casoretto diventa un filare continuo da piazza Durante alla ferrovia.</p></section>
 <section><h2 class="micro">Più sicurezza</h2><dl class="c-facts" style="--n:2"><div><dt>4 km</dt><dd>di strade a 30 km/h o meno</dd></div><div><dt>5</dt><dd>nuovi semafori pedonali</dd></div></dl>
-<p>Ciclabili protette su ogni via ridisegnata, marciapiedi liberi dalle auto, incroci rialzati e tre nuove piazze senza auto.</p></section>
+<p>Ciclabili protette su ogni via ridisegnata, marciapiedi liberi dalle auto, incroci rialzati e nuove piazze per chi cammina.</p></section>
 </div>
 <ul class="c-list c-list--home">${P.map(p=>`<li><button class="c-row" data-go="${p.id}"><span><strong>${esc(p.title)}</strong><span class="t">${esc(p.tag)}</span></span>${I.next}</button></li>`).join('')}</ul>`;
   nav.innerHTML=`<p class="c-hint">Scegli una zona sulla mappa per vedere come cambia.</p>`;
@@ -155,6 +157,7 @@ ${p.full?`<div class="c-links"><button class="c-link" data-a="full">Vedi tutta l
 <div class="c-lg"><h3 class="micro c-sub">Legenda</h3><div class="lg lg--card">${$('#lg').innerHTML}</div></div>
 <h3 class="micro c-sub">Cosa trovi</h3><ul class="c-items">${items}</ul>
 ${fig}
+${p.media?`<h3 class="micro c-sub">Materiali</h3>${p.media.map(m=>`<figure class="c-sketch c-media"><img src="${m.src}" width="${m.w}" height="${m.h}" alt="${esc(m.cap)}" loading="lazy"><figcaption><span>${esc(m.cap)}${m.credit?`<small class="c-credit">${esc(m.credit)}</small>`:''}</span><button class="c-zoom" type="button" data-full="${m.full}">${I.out}<span>Schermo intero</span></button></figcaption>${m.pdf?`<div class="c-links c-media__dl"><a class="c-link" href="${m.pdf}" download><span>Scarica la planimetria<small>PDF</small></span>${I.dl}</a></div>`:''}</figure>`).join('')}`:''}
 ${p.trees?`<details class="c-acc"><summary><span class="micro">Gli alberi</span><svg class="i c-acc__i" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p class="c-text c-text--s">${esc(p.trees.intro)}</p><ul class="c-items">${p.trees.cards.map(t=>`<li><div class="c-item"><strong>${esc(t.title)}</strong><span class="t">${esc(t.text)}</span></div></li>`).join('')}</ul></details>`:''}
 ${p.pdf?`<h3 class="micro c-sub">Scarica</h3><div class="c-links"><a class="c-link" href="${p.pdf}" download><span>Scarica la tavola<small>PDF · ${p.pdfSize}</small></span>${I.dl}</a></div>`:''}`; }
 /* phone: the card is a sheet that follows the finger. Drag it up and it covers the map, then the text scrolls;
@@ -190,7 +193,14 @@ function select(id,o={}){ const p=byId[id]; if(!p) return; if(cur!==p) track(id,
   const fb=$('[data-a="full"]',card); if(fb) fb.onclick=()=>go(p.full,{maxZoom:1});
   $('[data-a="next"]',nav).onclick=()=>select(nx.id);
   body.scrollTop=0; history.replaceState(null,'','#'+id); document.title=p.title+' · Global Casoretto';
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{ map.invalidateSize(false); if(o.fly!==false) go(p.view,{animate:o.animate}); refresh(); limit(p,(reduce||o.animate===false||o.fly===false)?60:1800); })); }
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ map.invalidateSize(false); move(p,o.fly===undefined?true:o.fly,o.animate); refresh(); })); }
+/* map stays free. From a list, the menu or "Prossimo" the map flies to the place (the guided tour).
+   From a click on the map it moves only if needed: it zooms in when the place is too small to read,
+   or pans when the place is off screen; otherwise it stays where the person left it. */
+function move(p,how,animate){ if(how===false) return; if(how===true){ go(p.view,{animate}); return; }
+  const fz=map.getBoundsZoom(BB(p.view),false,L.point(24,24));
+  if(map.getZoom()<Math.min(fz,1.5)-1.25){ go(p.view,{animate}); return; }
+  const A=ll(p.anchor[0],p.anchor[1]); if(!map.getBounds().pad(-0.12).contains(A)) map.panTo(A,{animate:!reduce,duration:.6}); }
 function focusItem(p,k,pt,fromMap){ sheetFull(false); fullHold=Date.now()+1200; const it=p.items[k]; selK=k; setState('domani');
   $$('.c-items li',card).forEach(li=>li.classList.toggle('is-on',li.id==='it-'+k));
   const li=$('#it-'+k,card); if(li&&fromMap) li.scrollIntoView({block:'center',behavior:reduce?'auto':'smooth'});
@@ -211,8 +221,8 @@ $('.zb-in')?.addEventListener('click',()=>map.zoomIn()); $('.zb-out')?.addEventL
 $('.brand').addEventListener('click',e=>{ e.preventDefault(); home(); });
 function fitMin(){}
 map.fitBounds(BB(homeB()),{animate:false}); fitMin(); chipList.forEach(m=>m._ld.forEach(x=>x.addTo(map))); homeZ=map.getBoundsZoom(BB(homeB()),false,L.point(24,24)); setState('domani');
-const h0=location.hash.slice(1); if(byId[h0]) select(h0,{animate:false}); else home({animate:false});
+const alias=h=>h==='via-accademia'?'san-materno':h; const h0=alias(location.hash.slice(1)); if(byId[h0]) select(h0,{animate:false}); else home({animate:false});
 addEventListener('resize',()=>{ map.invalidateSize(); fitMin(); if(!cur) go(homeB(),{animate:false,maxZoom:0}); });
-addEventListener('hashchange',()=>{ const h=location.hash.slice(1); if(byId[h]&&byId[h]!==cur) select(h); });
+addEventListener('hashchange',()=>{ const h=alias(location.hash.slice(1)); if(byId[h]&&byId[h]!==cur) select(h); });
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>requestAnimationFrame(cull));
 })();

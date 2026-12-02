@@ -239,7 +239,7 @@ button.c-item strong{ text-decoration:underline; text-decoration-thickness:1px; 
 .gc-chip__in:hover{ background:#fff; color:var(--blue) }
 .gc-chip.is-sel .gc-chip__in{ background:var(--blue); color:#fff; text-shadow:none; animation:none }
 [data-lock="1"] #map{ cursor:default }
-[data-mode="home"] .tools{ display:none }
+
 @media (max-width:899px){ [data-mode="place"] .mapwrap{ bottom:56dvh } [data-mode="place"] .sw{ } }
 @media (min-width:900px){
   :root{ --panel:460px }
@@ -435,3 +435,7 @@ body{ background:#fff; word-spacing:normal }
 .c-cta strong{ font-weight:700 }
 /* project name in the definition: Cami02 Bold, upright */
 .c-def__t strong{ font-style:normal; font-weight:700 }
+
+.c-credit{ display:block; margin-top:4px; font-size:11.5px; line-height:15px; opacity:.75 }
+.c-media + .c-media{ margin-top:20px }
+.c-media__dl{ margin:0; padding:8px 10px; border-top:1px solid var(--blue) }
