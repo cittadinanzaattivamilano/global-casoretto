@@ -26,12 +26,27 @@ const ZL=z=>z+K+2, LZ=Z=>Z-K-2;      // same zoom scale the data was written for
 /* ---------- tiles: the existing pyramid, served through a tiny protocol ---------- */
 const TS=devicePixelRatio>=1.5?128:256;
 const idx={}; for(const k of ['oggi','domani']){ idx[k]={}; for(const z in D.tiles[k]) idx[k][z]=new Set(D.tiles[k][z]); }
-const EMPTY=Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAYAAABccqhmAAABFUlEQVR42u3BMQEAAADCoPVP7WsIoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeAMBPAAB2ClDBAAAAABJRU5ErkJggg=='),c=>c.charCodeAt(0)).buffer;
-ML.addProtocol('gcz',async(params,ab)=>{ const m=params.url.match(/^gcz:\/\/(\w+)\/(\d+)\/(\d+)\/(\d+)/); if(!m) return {data:EMPTY.slice(0)};
-  const s=m[1], z=+m[2]-K, n=2**z, x=+m[3]-OX*n, y=+m[4]-OY*n; if(z<0||x<0||y<0) return {data:EMPTY.slice(0)};
-  const f=s==='domani'?'domani':'oggi'; if(s!=='oggi'){ const set=idx[f][z]; if(!set||!set.has(x+'_'+y)) return {data:EMPTY.slice(0)}; }
-  try{ const r=await fetch(`tiles/${f}/${z}/${x}/${y}.webp`,{signal:ab&&ab.signal}); if(!r.ok) return {data:EMPTY.slice(0)}; return {data:await r.arrayBuffer()}; }
-  catch(e){ if(e&&e.name==='AbortError') throw e; return {data:EMPTY.slice(0)}; } });
+const SOLID=Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAIAAADTED8xAAAB/0lEQVR42u3TMREAMAgAsVL/RhnQADMaSCT83UdWP7jqS4ABwABgADAAGAAMAAYAA4ABwABgADAAGAAMAAYAA4ABwABgADAAGAAMAAYAA4ABwABgADAAGAAMAAYAA4ABwABgADAAGAAMAAYAA4ABwABgADAAGAAMAAYAA4ABwABgAAwABgADgAHAAGAAMAAYAAwABgADgAHAAGAAMAAYAAwABgADgAHAAGAAMAAYAAwABgADgAHAAGAAMAAYAAwABgADgAHAAGAAMAAYAAwABgADgAHAAGAAMAAYAAwABgADgAEwABgADAAGAAOAAcAAYAAwABgADAAGAAOAAcAAYAAwABgADAAGAAOAAcAAYAAwABgADAAGAAOAAcAAYAAwABgADAAGAAOAAcAAYAAwABgADAAGAAOAAcAAYAAwABgADIABwABgADAAGAAMAAYAA4ABwABgADAAGAAMAAYAA4ABwABgADAAGAAMAAYAA4ABwABgADAAGAAMAAYAA4ABwABgADAAGAAMAAYAA4ABwABgADAAGAAMAAYAA4ABwABgADAABgADgAHAAGAAMAAYAAwABgADgAHAAGAAMAAYAAwABgADgAHAAGAAMAAYAAwABgADgAHAAGAAMAAYAAwABgADgAHAAGAAMAAYAAwABgADgAHAAGAAMAAYAAwA2wB9GgTVKRQHJQAAAABJRU5ErkJggg=='),c=>c.charCodeAt(0)).buffer;
+/* every tile is opaque: a missing project tile falls back to the 'today' tile, a missing detail tile is cut from its parent.
+   Transparent tiles caused dark squares on some graphics cards while zooming fast. */
+const has=(f,z,x,y)=>{ const s=idx[f][z]; return !!(s&&s.has(x+'_'+y)); };
+const bmp=new Map();
+async function bitmap(z,x,y,signal){ const k=z+'/'+x+'/'+y; if(bmp.has(k)) return bmp.get(k);
+  const pr=(async()=>{ if(has('oggi',z,x,y)){ const r=await fetch(`tiles/oggi/${z}/${x}/${y}.webp`,{signal}); if(!r.ok) return null; return await createImageBitmap(await r.blob()); }
+    if(z<=0) return null; const par=await bitmap(z-1,x>>1,y>>1,signal); if(!par) return null;
+    const h=par.width/2, cv=new OffscreenCanvas(256,256), c=cv.getContext('2d'); c.imageSmoothingQuality='high';
+    c.drawImage(par,(x&1)*h,(y&1)*h,h,h,0,0,256,256); return cv.transferToImageBitmap(); })();
+  bmp.set(k,pr); if(bmp.size>400) bmp.delete(bmp.keys().next().value); pr.catch(()=>bmp.delete(k)); return pr; }
+async function oggiTile(z,x,y,signal){
+  if(has('oggi',z,x,y)){ const r=await fetch(`tiles/oggi/${z}/${x}/${y}.webp`,{signal}); return r.ok?await r.arrayBuffer():SOLID.slice(0); }
+  if(typeof OffscreenCanvas==='undefined') return SOLID.slice(0);
+  const b=await bitmap(z,x,y,signal); if(!b) return SOLID.slice(0);
+  const cv=new OffscreenCanvas(256,256); cv.getContext('2d').drawImage(b,0,0,256,256); return await (await cv.convertToBlob({type:'image/png'})).arrayBuffer(); }
+ML.addProtocol('gcz',async(params,ab)=>{ const m=params.url.match(/^gcz:\/\/(\w+)\/(\d+)\/(\d+)\/(\d+)/); if(!m) return {data:SOLID.slice(0)};
+  const s=m[1], z=+m[2]-K, n=2**z, x=+m[3]-OX*n, y=+m[4]-OY*n, signal=ab&&ab.signal; if(z<0||x<0||y<0||z>6) return {data:SOLID.slice(0)};
+  try{ if(s==='domani'&&has('domani',z,x,y)){ const r=await fetch(`tiles/domani/${z}/${x}/${y}.webp`,{signal}); if(r.ok) return {data:await r.arrayBuffer()}; }
+    return {data:await oggiTile(z,x,y,signal)}; }
+  catch(e){ if(e&&e.name==='AbortError') throw e; return {data:SOLID.slice(0)}; } });
 
 /* ---------- zones ---------- */
 const byId={}; P.forEach((p,i)=>{ p.i=i; byId[p.id]=p; p.parts=Array.isArray(p.dom[0][0])?p.dom:[p.dom];
@@ -41,12 +56,11 @@ const zonesGJ={type:'FeatureCollection',features:P.map((p,i)=>({type:'Feature',i
 
 const raster=(id,src,mn,mx)=>({id,type:'raster',source:src,minzoom:mn,paint:{'raster-fade-duration':120}});
 const style={version:8,sources:{
-    oggi:{type:'raster',tiles:['gcz://oggi/{z}/{x}/{y}'],tileSize:TS,minzoom:K,maxzoom:K+5},
-    oggi6:{type:'raster',tiles:['gcz://oggi6/{z}/{x}/{y}'],tileSize:TS,minzoom:K+6,maxzoom:K+6},
+    oggi:{type:'raster',tiles:['gcz://oggi/{z}/{x}/{y}'],tileSize:TS,minzoom:K,maxzoom:K+6},
     domani:{type:'raster',tiles:['gcz://domani/{z}/{x}/{y}'],tileSize:TS,minzoom:K,maxzoom:K+6},
     zones:{type:'geojson',data:zonesGJ}},
   layers:[{id:'bg',type:'background',paint:{'background-color':'#e9edff'}},
-    raster('oggi','oggi'),raster('oggi6','oggi6'),
+    raster('oggi','oggi'),
     {id:'domani',type:'raster',source:'domani',paint:{'raster-fade-duration':120,'raster-opacity':1,'raster-opacity-transition':{duration:450}}},
     {id:'zones-fill',type:'fill',source:'zones',paint:{'fill-color':'#1c44ff','fill-opacity':0.14}},
     {id:'zones-line',type:'line',source:'zones',paint:{'line-color':'#1c44ff','line-width':1.5,'line-opacity':0.85}}]};
@@ -58,12 +72,13 @@ map.touchZoomRotate.disableRotation(); map.keyboard.disableRotation(); if(window
    Each label names a real point (its anchor) and sits next to it in the first free spot among a few candidates;
    a short leader appears only when it had to move away. The spot used last time is tried first, so labels stay put.
    Positions follow the map at every frame; the choice of spots is made again when the map stops. */
-const layer=document.createElement('div'); layer.className='gl-layer'; map.getContainer().appendChild(layer);
+const layer=document.createElement('div'); layer.className='gl-layer'; map.getCanvasContainer().appendChild(layer);
+let dragT=0; map.on('dragstart',()=>{ dragT=Date.now(); }); map.on('dragend',()=>{ dragT=Date.now(); }); map.on('zoomstart',()=>{ dragT=Date.now(); });
 const LBL=[];
 function mkLabel(kind,text,o={}){ const el=document.createElement('div'); el.className='gl gl--'+kind+(o.cls?' '+o.cls:'')+' is-off';
   const tag=o.click?'button':'span'; el.innerHTML=`<svg class="gl__ld" width="1" height="1" aria-hidden="true"></svg><${tag}${o.click?' type="button"':''} class="gl__t"${o.rot?` style="--rot:${o.rot}deg"`:''}>${esc(text)}</${tag}>`;
   layer.appendChild(el); const t=el.lastElementChild; const g=Object.assign({k:kind,el,t,sv:el.firstElementChild,pos:-1,vis:false,w:0,h:0,ll:null},o.data||{});
-  if(o.click) t.addEventListener('click',e=>{ e.stopPropagation(); o.click(); });
+  if(o.click) t.addEventListener('click',e=>{ e.stopPropagation(); if(Date.now()-dragT<250) return; o.click(); });
   if(o.at) g.ll=toLL(o.at[0],o.at[1]); LBL.push(g); return g; }
 for(const p of P){ p.rank={}; [...new Set(p.items.map((it,k)=>it.chip&&it.pts&&it.pts.length?k:-1).filter(k=>k>=0))].sort((a,b)=>p.items[a].pr-p.items[b].pr).forEach((k,i)=>{ p.rank[k]=i; }); p.rank[-9]=0; }
 for(const p of P) p.zl=mkLabel('zone',p.name,{click:()=>select(p.id,{move:'reveal'}),data:{p}});
@@ -166,6 +181,14 @@ function reveal(x,y){ const v=seen(), A=map.project(toLL(x,y)); const m=40;
   const tx=Math.max(m,Math.min(v.W-m,A.x)), ty=Math.max(v.y+m,Math.min(v.b-m,A.y));
   map.panBy([A.x-tx,A.y-ty],{duration:reduce?0:450}); return true; }
 
+/* a place tapped on the map: if any part of it is in sight the map does not move at all;
+   only if it is completely hidden (under the card) the map slides just enough to show its nearest edge */
+function revealZone(p){ const v=seen(); const ua=toU(map.unproject([0,v.y])), uc=toU(map.unproject([v.W,v.b]));
+  const r=[Math.min(ua[0],uc[0]),Math.min(ua[1],uc[1]),Math.max(ua[0],uc[0]),Math.max(ua[1],uc[1])];
+  const px=Math.abs(map.project(toLL(1,0)).x-map.project(toLL(0,0)).x), z=zoneVis(p,r,px); if(z&&z.a>600) return false;
+  let bx0=1e9,by0=1e9,bx1=-1e9,by1=-1e9; for(const part of p.parts) for(const q of part){ bx0=Math.min(bx0,q[0]); by0=Math.min(by0,q[1]); bx1=Math.max(bx1,q[0]); by1=Math.max(by1,q[1]); }
+  const cx=Math.max(bx0,Math.min((r[0]+r[2])/2,bx1)), cy=Math.max(by0,Math.min((r[1]+r[3])/2,by1)); return reveal(cx,cy); }
+
 /* ---------- state ---------- */
 let state='domani', cur=null, selK=-1, hovK=-1;
 function setState(s){ state=s; root.dataset.state=s; $('.sw').setAttribute('aria-checked',s==='oggi'); if(map.getLayer('domani')) map.setPaintProperty('domani','raster-opacity',s==='oggi'?0:1); cull(0); }
@@ -246,7 +269,7 @@ function select(id,o={}){ const p=byId[id]; if(!p) return; const changed=cur!==p
   if(o.push!==false&&location.hash!=='#'+id) history.pushState(null,'','#'+id);
   const mv=o.move===undefined?'frame':o.move;
   if(!desk.matches) sheetAt(mv==='frame'?'half':'peek');
-  setTimeout(()=>{ if(mv==='frame') frame(p.view,{animate:o.animate}); else if(mv==='reveal') reveal(p.anchor[0],p.anchor[1]); cull(0); },desk.matches||o.animate===false?0:330); }
+  setTimeout(()=>{ if(mv==='frame') frame(p.view,{animate:o.animate}); else if(mv==='reveal') revealZone(p); cull(0); },desk.matches||o.animate===false?0:330); }
 /* an item chosen in the card lights up on the map; the map scrolls only if the item is out of sight,
    and zooms in only as much as needed for its label to appear */
 function focusItem(p,k,fromMap){ const it=p.items[k]; selK=k; setState('domani');
