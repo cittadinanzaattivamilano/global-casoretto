@@ -29,7 +29,8 @@ const idx={}; for(const k of ['oggi','domani']){ idx[k]={}; for(const z in D.til
 const SOLID=Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAIAAADTED8xAAAB/0lEQVR42u3TMREAMAgAsVL/RhnQADMaSCT83UdWP7jqS4ABwABgADAAGAAMAAYAA4ABwABgADAAGAAMAAYAA4ABwABgADAAGAAMAAYAA4ABwABgADAAGAAMAAYAA4ABwABgADAAGAAMAAYAA4ABwABgADAAGAAMAAYAA4ABwABgAAwABgADgAHAAGAAMAAYAAwABgADgAHAAGAAMAAYAAwABgADgAHAAGAAMAAYAAwABgADgAHAAGAAMAAYAAwABgADgAHAAGAAMAAYAAwABgADgAHAAGAAMAAYAAwABgADgAEwABgADAAGAAOAAcAAYAAwABgADAAGAAOAAcAAYAAwABgADAAGAAOAAcAAYAAwABgADAAGAAOAAcAAYAAwABgADAAGAAOAAcAAYAAwABgADAAGAAOAAcAAYAAwABgADIABwABgADAAGAAMAAYAA4ABwABgADAAGAAMAAYAA4ABwABgADAAGAAMAAYAA4ABwABgADAAGAAMAAYAA4ABwABgADAAGAAMAAYAA4ABwABgADAAGAAMAAYAA4ABwABgADAABgADgAHAAGAAMAAYAAwABgADgAHAAGAAMAAYAAwABgADgAHAAGAAMAAYAAwABgADgAHAAGAAMAAYAAwABgADgAHAAGAAMAAYAAwABgADgAHAAGAAMAAYAAwA2wB9GgTVKRQHJQAAAABJRU5ErkJggg=='),c=>c.charCodeAt(0)).buffer;
 /* every tile is opaque: a missing project tile falls back to the 'today' tile, a missing detail tile is cut from its parent.
    Transparent tiles caused dark squares on some graphics cards while zooming fast. */
-const has=(f,z,x,y)=>{ const s=idx[f][z]; return !!(s&&s.has(x+'_'+y)); };
+/* the index lists the sparse levels only: 'today' is complete up to level 5, so those tiles are always there */
+const has=(f,z,x,y)=>{ if(f==='oggi'&&z<=5) return true; const s=idx[f][z]; return !!(s&&s.has(x+'_'+y)); };
 const bmp=new Map();
 async function bitmap(z,x,y,signal){ const k=z+'/'+x+'/'+y; if(bmp.has(k)) return bmp.get(k);
   const pr=(async()=>{ if(has('oggi',z,x,y)){ const r=await fetch(`tiles/oggi/${z}/${x}/${y}.webp`,{signal}); if(!r.ok) return null; return await createImageBitmap(await r.blob()); }
