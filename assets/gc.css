@@ -1,20 +1,20 @@
 /* Global Casoretto · map app (mobile first) */
 @view-transition { navigation: auto; }
-@font-face{font-family:'Forma DJR Text';src:url('fonts/FormaDJRText-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:'Forma DJR Text';src:url('fonts/FormaDJRText-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
-@font-face{font-family:'Forma DJR Micro';src:url('fonts/FormaDJRMicro-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
-@font-face{font-family:'Forma DJR Display';src:url('fonts/FormaDJRDisplay-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
-@font-face{font-family:'Forma DJR Banner';src:url('fonts/FormaDJRBanner-Black.woff2') format('woff2');font-weight:900;font-display:swap}
-@font-face{font-family:'Publico Text';src:url('fonts/PublicoText-Roman.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:'Publico Text';src:url('fonts/PublicoText-Italic.woff2') format('woff2');font-weight:400;font-style:italic;font-display:swap}
-@font-face{font-family:'Publico Text';src:url('fonts/PublicoText-Bold.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'Cami01 Text';src:url('fonts/Cami01-Text-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Cami01 Text';src:url('fonts/Cami01-Text-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Cami01 Micro';src:url('fonts/Cami01-Micro.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Cami01 Display';src:url('fonts/Cami01-Display.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Cami01 Banner';src:url('fonts/Cami01-Banner.woff2') format('woff2');font-weight:900;font-display:swap}
+@font-face{font-family:'Cami02';src:url('fonts/Cami02-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Cami02';src:url('fonts/Cami02-Italic.woff2') format('woff2');font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:'Cami02';src:url('fonts/Cami02-Bold.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
 :root{
   --blue:#1c44ff; --blue-d:#0b2fd9; --tint:#e9edff; --tint2:#f3f5ff; --tint3:#cdd6ff; --cyan:#bdf2f4;
-  --sans:'Forma DJR Text','Helvetica Neue',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
-  --micro:'Forma DJR Micro','Forma DJR Text','Helvetica Neue',Arial,sans-serif;
-  --display:'Forma DJR Display','Forma DJR Text','Helvetica Neue',Arial,sans-serif;
-  --banner:'Forma DJR Banner','Forma DJR Text','Helvetica Neue',Arial,sans-serif;
-  --serif:'Publico Text',Georgia,'Times New Roman',serif;
+  --sans:'Cami01 Text','Helvetica Neue',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  --micro:'Cami01 Micro','Cami01 Text','Helvetica Neue',Arial,sans-serif;
+  --display:'Cami01 Display','Cami01 Text','Helvetica Neue',Arial,sans-serif;
+  --banner:'Cami01 Banner','Cami01 Text','Helvetica Neue',Arial,sans-serif;
+  --serif:'Cami02',Georgia,'Times New Roman',serif;
   --ease:cubic-bezier(.2,.75,.15,1); --sheet-h:220px; --panel:420px;
   color-scheme:light;
 }
@@ -319,11 +319,11 @@ button.c-item strong{ text-decoration:underline; text-decoration-thickness:1px; 
 
 /* ===== CAMI design system =====
    Square corners everywhere (round only for map points), no shadows, 1px blue lines, token colours,
-   Forma DJR optical sizes by type size, no italics in the interface, 44px minimum targets. */
-@font-face{font-family:'Forma DJR Deck';src:url('fonts/FormaDJRDeck-Medium.woff2') format('woff2');font-weight:500;font-display:swap}
-@font-face{font-family:'Forma DJR Deck';src:url('fonts/FormaDJRDeck-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+   Cami01 optical sizes by type size, no italics in the interface, 44px minimum targets. */
+@font-face{font-family:'Cami01 Deck';src:url('fonts/Cami01-Deck-Medium.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'Cami01 Deck';src:url('fonts/Cami01-Deck-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
 :root{ --blue:#1c44ff; --blue-d:#0b2fd9; --tint:#eef1ff; --tint2:#eef1ff; --tint3:#c7d1ff; --line:#1c44ff;
-  --deck:'Forma DJR Deck','Forma DJR Text','Helvetica Neue',Arial,sans-serif }
+  --deck:'Cami01 Deck','Cami01 Text','Helvetica Neue',Arial,sans-serif }
 body{ background:#fff; word-spacing:normal }
 :focus-visible{ outline:2px solid var(--blue-d); outline-offset:2px }
 .btn:focus-visible,.gc-hot__in:focus-visible,.x-btn:focus-visible{ outline-color:var(--blue-d) }
@@ -347,7 +347,7 @@ body{ background:#fff; word-spacing:normal }
 .c-link:hover{ background:var(--tint); color:var(--blue-d) }
 .c-back{ min-height:44px; font-size:15px } .c-back:hover{ background:none; text-decoration:underline; text-underline-offset:3px }
 .chipl{ min-height:44px; min-width:44px; padding:0 12px; font-size:15px; font-weight:400; justify-content:center }
-/* type: Display for titles, Publico for the opening line and the taglines, Text for the rest */
+/* type: Display for titles, Cami02 for the opening line and the taglines, Text for the rest */
 .c-h1{ font-family:var(--display); font-weight:700; font-size:36px; line-height:38px; letter-spacing:-.015em; word-spacing:normal }
 .c-title{ font-family:var(--display); font-weight:700; font-size:32px; line-height:34px; letter-spacing:-.01em; word-spacing:normal }
 .c-text{ font-size:16px; line-height:24px } .c-text--s{ font-size:15px; line-height:21px }
@@ -433,5 +433,5 @@ body{ background:#fff; word-spacing:normal }
 /* call to action under the title: the interface font, with "Esplora la mappa" in bold */
 .c-cta{ font-family:var(--sans); font-size:17px; line-height:24px }
 .c-cta strong{ font-weight:700 }
-/* project name in the definition: Publico Text Bold, upright */
+/* project name in the definition: Cami02 Bold, upright */
 .c-def__t strong{ font-style:normal; font-weight:700 }

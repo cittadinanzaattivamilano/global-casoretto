@@ -1,17 +1,17 @@
 /* Global Casoretto · CAMI blue, mobile first */
 @view-transition { navigation: auto; }
-@font-face{font-family:'Forma DJR Text';src:url('fonts/FormaDJRText-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:'Forma DJR Text';src:url('fonts/FormaDJRText-Bold.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
-@font-face{font-family:'Forma DJR Micro';src:url('fonts/FormaDJRMicro-Bold.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
-@font-face{font-family:'Forma DJR Display';src:url('fonts/FormaDJRDisplay-Bold.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
-@font-face{font-family:'Forma DJR Banner';src:url('fonts/FormaDJRBanner-Black.woff2') format('woff2');font-weight:900;font-style:normal;font-display:swap}
-@font-face{font-family:'Publico Text';src:url('fonts/PublicoText-Roman.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:'Publico Text';src:url('fonts/PublicoText-Italic.woff2') format('woff2');font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:'Cami01 Text';src:url('fonts/Cami01-Text-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Cami01 Text';src:url('fonts/Cami01-Text-Bold.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'Cami01 Micro';src:url('fonts/Cami01-Micro.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'Cami01 Display';src:url('fonts/Cami01-Display.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'Cami01 Banner';src:url('fonts/Cami01-Banner.woff2') format('woff2');font-weight:900;font-style:normal;font-display:swap}
+@font-face{font-family:'Cami02';src:url('fonts/Cami02-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Cami02';src:url('fonts/Cami02-Italic.woff2') format('woff2');font-weight:400;font-style:italic;font-display:swap}
 :root{
   --blue:#1c44ff; --blue-d:#0b2fd9; --tint:#e9edff; --tint2:#f3f5ff; --tint3:#cdd6ff; --cyan:#e0fbfc;
-  --sans:'Forma DJR Text','Helvetica Neue',system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
-  --serif:'Publico Text',Georgia,'Times New Roman',serif;
-  --pad:16px; --max:1200px; --micro:'Forma DJR Micro','Forma DJR Text','Helvetica Neue',Arial,sans-serif; --banner:'Forma DJR Banner','Forma DJR Text','Helvetica Neue',Arial,sans-serif; --display:'Forma DJR Display','Forma DJR Text','Helvetica Neue',Arial,sans-serif; --ease:cubic-bezier(.2,.75,.15,1); --bar:52px;
+  --sans:'Cami01 Text','Helvetica Neue',system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  --serif:'Cami02',Georgia,'Times New Roman',serif;
+  --pad:16px; --max:1200px; --micro:'Cami01 Micro','Cami01 Text','Helvetica Neue',Arial,sans-serif; --banner:'Cami01 Banner','Cami01 Text','Helvetica Neue',Arial,sans-serif; --display:'Cami01 Display','Cami01 Text','Helvetica Neue',Arial,sans-serif; --ease:cubic-bezier(.2,.75,.15,1); --bar:52px;
   color-scheme:light;
 }
 @media (min-width:720px){ :root{ --pad:32px; --bar:60px } }
