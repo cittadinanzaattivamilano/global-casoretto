@@ -1,0 +1,37 @@
+/* Global Casoretto · MapLibre version: map that behaves like Google Maps */
+#map .maplibregl-canvas{ outline:none }
+#map .maplibregl-ctrl-attrib{ display:none }
+.gl-layer{ position:absolute; inset:0; pointer-events:none; z-index:3; overflow:hidden }
+.gl{ position:absolute; left:0; top:0; will-change:transform }
+.gl.is-off{ visibility:hidden }
+.gl__t{ pointer-events:auto }
+.gl--st .gl__t,.gl--tag .gl__t{ pointer-events:none }
+.gl--chip.is-sel,.gl--chip.is-hov{ z-index:5 }
+.gl--zone{ z-index:4 }
+
+.tools .home-btn{ display:inline-flex!important }
+.c-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px }
+.c-head .c-title{ margin-right:auto }
+.c-frame{ flex-shrink:0; display:inline-flex; align-items:center; gap:6px; height:34px; margin-top:4px; padding:0 10px; background:#fff; border:1px solid var(--blue); border-radius:0; color:var(--blue); font:inherit; font-size:13px; font-weight:700; cursor:pointer }
+.c-frame:hover{ background:var(--blue); color:#fff }
+.c-frame .i{ width:16px; height:16px }
+
+/* phone: the map is always full screen; the card is a sheet with three heights */
+@media (max-width:899px){
+  [data-mode] .mapwrap{ bottom:0!important }
+  .tools{ top:calc(max(10px,env(safe-area-inset-top)) + 108px) }
+  [data-mode="home"] .tools{ top:calc(max(10px,env(safe-area-inset-top)) + 54px) }
+  [data-mode] .sheet{ top:50dvh; bottom:0; height:auto!important; max-height:none!important; transition:top .3s var(--ease); display:flex; flex-direction:column }
+  [data-mode] .sheet.is-drag{ transition:none }
+  [data-mode="place"] .sheet.is-peek{ top:calc(100dvh - 176px) }
+  [data-mode="place"] .sheet.is-peek .c-back{ display:none }
+  [data-mode="place"] .sheet.is-half{ top:50dvh }
+  [data-mode="home"] .sheet,[data-mode="home"] .sheet.is-peek{ top:56dvh }
+  [data-mode] .sheet.is-full{ top:0; border-top:0; padding-top:env(safe-area-inset-top) }
+  [data-mode] .sheet .sheet__body{ flex:1; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch }
+  [data-mode] .sheet.is-peek .sheet__body{ overflow:hidden }
+  [data-mode="place"] .sheet.is-peek .sheet__nav{ display:none }
+  .sheet__handle{ display:block!important; cursor:pointer }
+}
+/* a selected feature must not look like the name of a place */
+.gl--chip.is-sel .gl__t,.gl--chip.is-hov .gl__t{ background:#fff; color:var(--blue); text-shadow:none; outline:2px solid var(--blue); outline-offset:0 }
