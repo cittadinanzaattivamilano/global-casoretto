@@ -15,7 +15,7 @@ const I={
 const ll=(x,y)=>L.latLng(-(y-Y0),x-X0);
 const BB=b=>L.latLngBounds(ll(b[0],b[3]),ll(b[2],b[1]));
 const ul=l=>[l.lng+X0,Y0-l.lat];
-const map=L.map('map',{crs:L.CRS.Simple,minZoom:-3,maxZoom:3,zoomSnap:0.25,zoomDelta:0.75,wheelPxPerZoomLevel:90,zoomControl:false,attributionControl:false,
+const map=L.map('map',{crs:L.CRS.Simple,minZoom:-3,maxZoom:3,zoomSnap:0,zoomDelta:0.5,wheelPxPerZoomLevel:110,wheelDebounceTime:25,zoomControl:false,attributionControl:false,
   maxBounds:BB([X0,Y0,X1,Y1]),maxBoundsViscosity:0.9,bounceAtZoomLimits:false});
 const retina=L.Browser.retina, off=retina?4:3, ts=retina?128:256; $('#map').style.setProperty('--ts',ts+'px');
 const idx={}; for(const k of ['oggi','domani']){ idx[k]={}; for(const z in D.tiles[k]) idx[k][z]=new Set(D.tiles[k][z]); }
@@ -67,6 +67,7 @@ for(const p of P) p.items.forEach((it,k)=>{ if(!it.chip) return; (it.pts||[]).fo
   const tg=(pt[2]||[]).filter(t=>Math.hypot(t[0]-pt[0],t[1]-pt[1])>2);
   const m=mkLabel('chip',lab,{click:()=>{ if(cur!==p) select(p.id,{fly:false}); focusItem(p,k,pt,true); },data:{p,it:k,pr:it.pr,pt,tg}});
   m.on('mouseover',()=>{ if(cur===p) hoverItem(k,true); }); m.on('mouseout',()=>{ if(hovK===k) hoverItem(-1,true); }); }); });
+LBL.forEach(m=>{ if(m.g.k==='chip') m.remove(); });
 for(const p of P){ if(p.label) mkLabel('chip',p.label,{cls:'gl--tag',data:{p,it:-9,pr:-1,pt:[p.anchor[0],p.anchor[1]-16],tg:[]}}); }
 for(const s of D.streets) mkLabel('st',s.t,{rot:s.a,at:ll(s.x,s.y),data:{len:s.len}});
 const vis=(m,v)=>{ v=!!v; const e=m.getElement(); if(e) e.classList.toggle('is-off',!v); m.g.vis=v; };
@@ -104,7 +105,8 @@ function layout(){ if(laying) return; laying=true; try{
   const hi=m=>m.g.p===cur&&(m.g.it===selK||m.g.it===hovK);
   const chips=LBL.filter(m=>m.g.k==='chip').sort((x,y)=>(hi(x)?-1:0)-(hi(y)?-1:0)||x.g.pr-y.g.pr);
   for(const m of chips){ const sel=hi(m); const e=m.getElement(); if(e){ e.classList.toggle('is-sel',m.g.p===cur&&m.g.it===selK); e.classList.toggle('is-hov',m.g.p===cur&&m.g.it===hovK); }
-    if(!chipsOn||m.g.p!==cur||curW<150||(!sel&&(m.g.p.rank[m.g.it]??0)>=lim)){ vis(m,false); continue; }
+    if(!chipsOn||m.g.p!==cur){ if(map.hasLayer(m)) m.remove(); continue; } if(!map.hasLayer(m)){ m.addTo(map); m.g.vis=true; }
+    if(curW<150||(!sel&&(m.g.p.rank[m.g.it]??0)>=lim)){ vis(m,false); continue; }
     const pt=P2(m.g.pt[0],m.g.pt[1]);
     if(m.g.tg.length){ const T=m.g.tg.map(t=>P2(t[0],t[1])); const A=T[0]; if(A.x<0||A.y<0||A.x>W||A.y>H){ vis(m,false); continue; }
       const [w,h]=dims(m); const d=pt.subtract(A); const cands=[]; if(Math.hypot(d.x,d.y)<110) cands.push([d.x-w/2,d.y-h/2]);
@@ -123,7 +125,7 @@ function layout(){ if(laying) return; laying=true; try{
     if(A.x<0||A.y<0||A.x>W||A.y>H){ vis(m,false); continue; } vis(m,true); const r0=e.querySelector('.gl__t').getBoundingClientRect();
     const r={x:r0.left-mr.left,y:r0.top-mr.top,r:r0.right-mr.left,b:r0.bottom-mr.top}; if(fits(r)) taken.push(r); else vis(m,false); }
  } finally { laying=false; } }
-const cull=()=>requestAnimationFrame(layout);
+let cullT=0; const cull=()=>{ clearTimeout(cullT); cullT=setTimeout(()=>requestAnimationFrame(layout),40); };
 
 /* ---------- state ---------- */
 let state='domani', cur=null, selK=-1;
@@ -131,10 +133,10 @@ function setState(s){ state=s; root.dataset.state=s; const sw=$('.sw'); sw.setAt
 $('.sw').addEventListener('click',()=>setState(state==='oggi'?'domani':'oggi'));
 function refresh(){
   const z=map.getZoom(), home=!cur; root.dataset.tier=z<0.7?'mid':'near';
-  for(const p of P){ p.poly.setStyle(home?{opacity:.85,fillOpacity:.14,weight:1.5}:p!==cur?{opacity:.55,fillOpacity:.06,weight:1.2}:{opacity:0,fillOpacity:0,weight:1.5}); }
+  const key=cur?cur.id:'_'; if(refresh.k!==key){ refresh.k=key; for(const p of P){ p.poly.setStyle(home?{opacity:.85,fillOpacity:.14,weight:1.5}:p!==cur?{opacity:.55,fillOpacity:.06,weight:1.2}:{opacity:0,fillOpacity:0,weight:1.5}); } }
   cull();
 }
-map.on('zoomend moveend',refresh); map.on('resize',()=>{ LBL.forEach(m=>{ m.g.w=0; }); cull(); });
+map.on('moveend',refresh); map.on('resize',()=>{ LBL.forEach(m=>{ m.g.w=0; }); cull(); });
 let homeZ=-3;
 function free(){ clearTimeout(limit.t); map.setMaxBounds(BB([X0,Y0,X1,Y1])); map.options.maxBoundsViscosity=0.9; map.setMinZoom(-3); }
 function limit(p,wait){ clearTimeout(limit.t); limit.t=setTimeout(()=>{ if(cur!==p) return; const a=p.full||p.view, v=p.view; let b=[Math.min(a[0],v[0]),Math.min(a[1],v[1]),Math.max(a[2],v[2]),Math.max(a[3],v[3])]; const mx=(b[2]-b[0])*0.2+40, my=(b[3]-b[1])*0.2+40; b=[b[0]-mx,b[1]-my,b[2]+mx,b[3]+my];
@@ -144,7 +146,7 @@ function pad(){ if(desk.matches) return {paddingTopLeft:[40,40],paddingBottomRig
   return {paddingTopLeft:[12,96],paddingBottomRight:[12,12]}; }
 function go(b,o={}){ const opt=Object.assign(pad(),{maxZoom:2.25},o);
   flying=true; clearTimeout(go.t); go.t=setTimeout(()=>{ flying=false; },1900);
-  if(reduce||o.animate===false) map.fitBounds(BB(b),Object.assign(opt,{animate:false})); else map.flyToBounds(BB(b),Object.assign(opt,{duration:1.4,easeLinearity:.2})); }
+  if(reduce||o.animate===false) map.fitBounds(BB(b),Object.assign(opt,{animate:false})); else map.flyToBounds(BB(b),Object.assign(opt,{duration:1.1,easeLinearity:.25})); }
 const homeB=()=>D.home;
 
 /* ---------- cards ---------- */
