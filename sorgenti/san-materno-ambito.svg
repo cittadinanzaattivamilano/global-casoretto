@@ -1,0 +1,444 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="784 232 576 256" width="4608" height="2048"><style>
+@font-face{font-family:'Forma DJR Text';src:url('ds/cami/fonts/FormaDJRText-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Forma DJR Text';src:url('ds/cami/fonts/FormaDJRText-Bold.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'Forma DJR Micro';src:url('ds/cami/fonts/FormaDJRMicro-Bold.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'Forma DJR Banner';src:url('ds/cami/fonts/FormaDJRBanner-Black.woff2') format('woff2');font-weight:900;font-style:normal;font-display:swap}
+@font-face{font-family:'Publico Text';src:url('ds/cami/fonts/PublicoText-Roman.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+body{margin:0;background:#ffffff}
+a{color:#1c44ff}a:hover{color:#0b2fd9}
+.plan text{font-family:'Forma DJR Text','Helvetica Neue',Arial,sans-serif;fill:#1c44ff}
+.c-ground{fill:#e9edff}
+.c-veh{fill:#ffffff}
+.c-ped{fill:#e9edff;stroke:#b8c4ff;stroke-width:0.25}
+.c-bld{fill:#cdd6ff;stroke:#b3c0ff;stroke-width:0.25}
+.c-curb{fill:none;stroke:#b8c4ff;stroke-linecap:round;stroke-linejoin:round}
+.c-road{fill:none;stroke:#ffffff;stroke-linecap:round;stroke-linejoin:round}
+.c-walk{fill:none;stroke:#1c44ff;stroke-opacity:0.12;stroke-width:42;stroke-linecap:butt;stroke-linejoin:round}
+.c-zebra{fill:none;stroke:#cdd6ff}
+.p-shared{fill:#ffffff}
+.p-hatch{fill:none;stroke:#1c44ff;stroke-opacity:0.1;stroke-width:0.2}
+.p-dehor{fill:#f3f5ff}
+.p-lawn{fill:#e0fbfc}
+.p-rbedge{fill:none;stroke:#c7d1ff;stroke-width:0.5}
+.p-rbisland{fill:#d6deff;stroke:#1c44ff;stroke-opacity:0.5;stroke-width:0.3}
+.p-centre{fill:none;stroke:#1c44ff;stroke-opacity:0.45;stroke-width:0.3;stroke-dasharray:2 1.6}
+.c-civ{font-size:2.4px;font-weight:700;fill-opacity:0.7;text-anchor:middle;dominant-baseline:central}
+.p-prom{fill:#f7f9ff}
+.p-pathedge{fill:none;stroke:#c7d1ff;stroke-linecap:butt}
+.p-path{fill:none;stroke:#ffffff;stroke-linecap:butt}
+.p-joint{fill:none;stroke:#1c44ff;stroke-opacity:0.1;stroke-width:0.15}
+.p-plazapave{fill:#ffffff}
+.p-court{fill:#c9d3ff}
+.p-courtline{fill:none;stroke:#ffffff;stroke-width:0.35}
+.p-soft{fill:#d6deff}
+.p-lowfence{fill:none;stroke:#1c44ff;stroke-opacity:0.55;stroke-width:0.35;stroke-dasharray:0.6 0.7}
+.p-equip{fill:none;stroke:#1c44ff;stroke-opacity:0.55;stroke-width:0.5;stroke-linecap:round}
+.p-equipdot{fill:#1c44ff;fill-opacity:0.55}
+.p-concrete{fill:#d9e0ff}
+.p-skateline{fill:none;stroke:#1c44ff;stroke-opacity:0.5;stroke-width:0.3}
+.p-pave{fill:#ffffff;stroke:#c7d1ff;stroke-width:0.3}
+.p-table{fill:#1c44ff;fill-opacity:0.6}
+.p-net{fill:none;stroke:#ffffff;stroke-width:0.3}
+.p-play{fill:none;stroke:#1c44ff;stroke-opacity:0.55;stroke-width:0.4;stroke-linecap:round}
+.p-playfill{fill:#1c44ff;fill-opacity:0.55}
+.p-sand{fill:#f3f5ff;stroke:#1c44ff;stroke-opacity:0.35;stroke-width:0.25;stroke-dasharray:0.6 0.6}
+.p-water{fill:#b9c7ff}
+.p-waterline{fill:none;stroke:#ffffff;stroke-width:0.3}
+.p-kiosk{fill:#1c44ff;fill-opacity:0.6}
+.p-gravel{fill:#f1f3fd}
+.p-fence{fill:none;stroke:#1c44ff;stroke-opacity:0.55;stroke-width:0.3}
+.p-post{fill:#1c44ff;fill-opacity:0.6}
+.p-hedge{fill:none;stroke:#1c44ff;stroke-opacity:0.3;stroke-width:3.6;stroke-linecap:round}
+.p-hedgeleaf{fill:#1c44ff;fill-opacity:0.16;stroke:#1c44ff;stroke-opacity:0.35;stroke-width:0.15}
+.p-picnic{fill:#1c44ff;fill-opacity:0.5}
+.p-picnicbench{fill:#1c44ff;fill-opacity:0.35}
+.p-chess{fill:#ffffff;stroke:#1c44ff;stroke-opacity:0.6;stroke-width:0.25}
+.p-chessgrid{fill:none;stroke:#1c44ff;stroke-opacity:0.6;stroke-width:0.2}
+.p-stool{fill:#1c44ff;fill-opacity:0.5}
+.t-canopy{fill:#1c44ff;fill-opacity:0.1;stroke:#1c44ff;stroke-opacity:0.38;stroke-width:0.22}
+.t-trunk{fill:#1c44ff;fill-opacity:0.5}
+.t-exist{fill:#1c44ff;fill-opacity:0.04;stroke:#1c44ff;stroke-opacity:0.3;stroke-width:0.25}
+.t-trunkex{fill:#1c44ff;fill-opacity:0.45}
+.p-bench{fill:#1c44ff;fill-opacity:0.55}
+.p-umbrella{fill:#ffffff;stroke:#1c44ff;stroke-opacity:0.35;stroke-width:0.2}
+.p-dtable{fill:#1c44ff;fill-opacity:0.5}
+.p-bollard{fill:#1c44ff}
+.p-carr{fill:none;stroke:#1c44ff;stroke-opacity:0.6;stroke-width:0.3}
+.p-boundary{fill:none;stroke:#1c44ff;stroke-width:0.55;stroke-linejoin:miter}
+.c-street{font-size:3.2px;font-weight:700;letter-spacing:0.5px;fill-opacity:0.85;text-anchor:middle;dominant-baseline:central}
+.c-strip{font-size:2.6px;font-weight:700;letter-spacing:0.35px;fill-opacity:0.8;text-anchor:middle;dominant-baseline:central}
+.c-bldlbl{font-size:2.8px;font-weight:700;letter-spacing:0.4px;fill-opacity:0.75}
+.k-leader{fill:none;stroke:#1c44ff;stroke-width:0.25}
+.k-dot{fill:#1c44ff}
+.k-badge{fill:#1c44ff;stroke:#ffffff;stroke-width:0.6}
+.plan .k-num{font-size:3.4px;font-weight:700;fill:#ffffff;text-anchor:middle;dominant-baseline:central}
+.kicker{margin:0;font-family:'Forma DJR Micro','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:16px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase}
+.v-carr{fill:#ffffff}
+.v-tree{fill:#e0fbfc}
+.v-bike{fill:#c9d3ff}
+.v-raised{fill:#f3f5ff;stroke:#1c44ff;stroke-opacity:0.45;stroke-width:0.35;stroke-dasharray:1.2 0.9}
+.v-centre{fill:none;stroke:#1c44ff;stroke-opacity:0.35;stroke-width:0.35;stroke-dasharray:3 2.4}
+.v-arrow{fill:none;stroke:#ffffff;stroke-width:0.6;stroke-linecap:round;stroke-linejoin:round}
+.v-load{fill:#ffffff;stroke:#1c44ff;stroke-opacity:0.5;stroke-width:0.35}
+.v-walk{fill:#e9edff}
+.c-zebra2{fill:none;stroke:#b3c0ff}
+.v-bus{fill:#ffffff;stroke:#1c44ff;stroke-width:0.4}
+.v-shelter{fill:#1c44ff;fill-opacity:0.55}
+.v-bustxt{font-size:2.6px;font-weight:700;letter-spacing:0.3px;text-anchor:middle;dominant-baseline:central;fill:#1c44ff}
+.p-plazaw{fill:#ffffff;stroke:#b3c0ff;stroke-width:0.4}
+.p-vase{fill:#ffffff;stroke:#1c44ff;stroke-opacity:0.6;stroke-width:0.3}
+.v-bay{fill:#ffffff;stroke:#1c44ff;stroke-opacity:0.5;stroke-width:0.35;stroke-dasharray:1.4 1}
+.p-umbrella{fill:#ffffff;stroke:#1c44ff;stroke-opacity:0.35;stroke-width:0.2}
+.p-dtable{fill:#1c44ff;fill-opacity:0.5}
+
+.c-roadbg{fill:#ffffff}
+.c-veh{fill:#ffffff}
+.c-ped{fill:#e9edff;stroke:#b8c4ff;stroke-width:0.25}
+.c-block{fill:#e9edff}
+.p-exped{fill:#f3f5ff}
+.p-newped{fill:#ffffff}
+.p-raised{fill:#f3f5ff;stroke:#1c44ff;stroke-opacity:0.5;stroke-width:0.3;stroke-dasharray:1 0.8}
+.p-turn{fill:#e9edff;stroke:#b8c4ff;stroke-width:0.4}
+.p-turnin{fill:#d6deff}
+.p-vase{fill:#ffffff;stroke:#1c44ff;stroke-opacity:0.6;stroke-width:0.3}
+.p-rack{fill:none;stroke:#1c44ff;stroke-opacity:0.7;stroke-width:0.35;stroke-linecap:round}
+.k-badge2{fill:#ffffff;stroke:#1c44ff;stroke-width:0.45}
+.plan .k-num2{font-size:3.4px;font-weight:700;fill:#1c44ff;text-anchor:middle;dominant-baseline:central}
+.s-lane{fill:#f1f4ff}
+.s-amat{fill:none;stroke:#1c44ff;stroke-opacity:0.18;stroke-width:0.3;stroke-dasharray:1 0.8}
+.s-ramp{fill:none;stroke:#1c44ff;stroke-opacity:0.45;stroke-width:0.35;stroke-dasharray:1.2 0.9}
+.s-busline{fill:none;stroke:#1c44ff;stroke-opacity:0.5;stroke-width:0.35;stroke-dasharray:1 0.7}
+.p-lawn{fill:#d5f6f8}
+.p-picnic{fill:#1c44ff;fill-opacity:0.5}
+</style><defs><clipPath id="amb-clip"><path d="M785.0,352.6 L893.0,348.6 L990.0,343.6 L1005.0,341.0 L1022.0,302.0 L991.0,252.0 L1014.0,252.0 L1036.0,241.0 L1037.5,240.8 L1095.0,328.0 L1096.5,381.0 L1160.0,377.0 L1160.0,373.0 L1172.0,372.5 L1172.0,363.0 L1180.0,362.5 L1180.0,347.5 L1205.0,343.5 L1230.0,340.0 L1262.0,336.0 L1271.0,322.0 L1310.0,316.0 L1314.0,331.0 L1318.0,335.0 L1330.0,333.0 L1330.0,375.0 L1318.0,377.0 L1317.5,470.0 L1283.0,470.0 L1283.0,404.5 L1077.0,413.3 L1077.0,432.0 L1036.0,432.0 L1036.0,418.0 L1003.0,384.5 L990.0,385.6 L785.0,393.7 L785.0,352.6 Z"/></clipPath></defs>
+<path class="c-ground" d="M782.5,350.2 L782.5,396.3 L990.2,388.1 L1002.0,387.1 L1033.5,419.0 L1033.5,434.5 L1079.5,434.5 L1079.5,415.7 L1280.5,407.1 L1280.5,472.5 L1320.0,472.5 L1320.5,379.1 L1332.5,377.1 L1332.5,330.0 L1318.9,332.3 L1316.2,329.7 L1311.8,313.2 L1269.5,319.7 L1260.5,333.7 L1229.7,337.5 L1204.6,341.0 L1177.5,345.4 L1177.5,360.2 L1169.5,360.7 L1169.5,370.1 L1157.5,370.6 L1157.5,374.7 L1098.9,378.3 L1097.5,327.2 L1038.7,238.1 L1035.3,238.6 L1013.4,249.5 L986.5,249.5 L1019.2,302.2 L1003.2,338.8 L989.7,341.1 L892.9,346.1 L782.5,350.2 Z"/>
+<path class="p-plazapave" d="M785.0,352.6 L893.0,348.6 L990.0,343.6 L1005.0,341.0 L1022.0,302.0 L991.0,252.0 L1014.0,252.0 L1036.0,241.0 L1037.5,240.8 L1095.0,328.0 L1096.5,381.0 L1160.0,377.0 L1160.0,373.0 L1172.0,372.5 L1172.0,363.0 L1180.0,362.5 L1180.0,347.5 L1205.0,343.5 L1230.0,340.0 L1262.0,336.0 L1271.0,322.0 L1310.0,316.0 L1314.0,331.0 L1318.0,335.0 L1330.0,333.0 L1330.0,375.0 L1318.0,377.0 L1317.5,470.0 L1283.0,470.0 L1283.0,404.5 L1077.0,413.3 L1077.0,432.0 L1036.0,432.0 L1036.0,418.0 L1003.0,384.5 L990.0,385.6 L785.0,393.7 L785.0,352.6 Z"/>
+<path class="p-joint" clip-path="url(#amb-clip)" d="M785.0,215.0 L1330.0,191.2 M785.0,216.6 L1330.0,192.8 M785.0,218.2 L1330.0,194.4 M785.0,219.8 L1330.0,196.0 M785.0,221.4 L1330.0,197.6 M785.0,223.0 L1330.0,199.2 M785.0,224.6 L1330.0,200.8 M785.0,226.2 L1330.0,202.4 M785.0,227.8 L1330.0,204.0 M785.0,229.4 L1330.0,205.6 M785.0,231.0 L1330.0,207.2 M785.0,232.6 L1330.0,208.8 M785.0,234.2 L1330.0,210.4 M785.0,235.8 L1330.0,212.0 M785.0,237.4 L1330.0,213.6 M785.0,239.0 L1330.0,215.2 M785.0,240.6 L1330.0,216.8 M785.0,242.2 L1330.0,218.4 M785.0,243.8 L1330.0,220.0 M785.0,245.4 L1330.0,221.6 M785.0,247.0 L1330.0,223.2 M785.0,248.6 L1330.0,224.8 M785.0,250.2 L1330.0,226.4 M785.0,251.8 L1330.0,228.0 M785.0,253.4 L1330.0,229.6 M785.0,255.0 L1330.0,231.2 M785.0,256.6 L1330.0,232.8 M785.0,258.2 L1330.0,234.4 M785.0,259.8 L1330.0,236.0 M785.0,261.4 L1330.0,237.6 M785.0,263.0 L1330.0,239.2 M785.0,264.6 L1330.0,240.8 M785.0,266.2 L1330.0,242.4 M785.0,267.8 L1330.0,244.0 M785.0,269.4 L1330.0,245.6 M785.0,271.0 L1330.0,247.2 M785.0,272.6 L1330.0,248.8 M785.0,274.2 L1330.0,250.4 M785.0,275.8 L1330.0,252.0 M785.0,277.4 L1330.0,253.6 M785.0,279.0 L1330.0,255.2 M785.0,280.6 L1330.0,256.8 M785.0,282.2 L1330.0,258.4 M785.0,283.8 L1330.0,260.0 M785.0,285.4 L1330.0,261.6 M785.0,287.0 L1330.0,263.2 M785.0,288.6 L1330.0,264.8 M785.0,290.2 L1330.0,266.4 M785.0,291.8 L1330.0,268.0 M785.0,293.4 L1330.0,269.6 M785.0,295.0 L1330.0,271.2 M785.0,296.6 L1330.0,272.8 M785.0,298.2 L1330.0,274.4 M785.0,299.8 L1330.0,276.0 M785.0,301.4 L1330.0,277.6 M785.0,303.0 L1330.0,279.2 M785.0,304.6 L1330.0,280.8 M785.0,306.2 L1330.0,282.4 M785.0,307.8 L1330.0,284.0 M785.0,309.4 L1330.0,285.6 M785.0,311.0 L1330.0,287.2 M785.0,312.6 L1330.0,288.8 M785.0,314.2 L1330.0,290.4 M785.0,315.8 L1330.0,292.0 M785.0,317.4 L1330.0,293.6 M785.0,319.0 L1330.0,295.2 M785.0,320.6 L1330.0,296.8 M785.0,322.2 L1330.0,298.4 M785.0,323.8 L1330.0,300.0 M785.0,325.4 L1330.0,301.6 M785.0,327.0 L1330.0,303.2 M785.0,328.6 L1330.0,304.8 M785.0,330.2 L1330.0,306.4 M785.0,331.8 L1330.0,308.0 M785.0,333.4 L1330.0,309.6 M785.0,335.0 L1330.0,311.2 M785.0,336.6 L1330.0,312.8 M785.0,338.2 L1330.0,314.4 M785.0,339.8 L1330.0,316.0 M785.0,341.4 L1330.0,317.6 M785.0,343.0 L1330.0,319.2 M785.0,344.6 L1330.0,320.8 M785.0,346.2 L1330.0,322.4 M785.0,347.8 L1330.0,324.0 M785.0,349.4 L1330.0,325.6 M785.0,351.0 L1330.0,327.2 M785.0,352.6 L1330.0,328.8 M785.0,354.2 L1330.0,330.4 M785.0,355.8 L1330.0,332.0 M785.0,357.4 L1330.0,333.6 M785.0,359.0 L1330.0,335.2 M785.0,360.6 L1330.0,336.8 M785.0,362.2 L1330.0,338.4 M785.0,363.8 L1330.0,340.0 M785.0,365.4 L1330.0,341.6 M785.0,367.0 L1330.0,343.2 M785.0,368.6 L1330.0,344.8 M785.0,370.2 L1330.0,346.4 M785.0,371.8 L1330.0,348.0 M785.0,373.4 L1330.0,349.6 M785.0,375.0 L1330.0,351.2 M785.0,376.6 L1330.0,352.8 M785.0,378.2 L1330.0,354.4 M785.0,379.8 L1330.0,356.0 M785.0,381.4 L1330.0,357.6 M785.0,383.0 L1330.0,359.2 M785.0,384.6 L1330.0,360.8 M785.0,386.2 L1330.0,362.4 M785.0,387.8 L1330.0,364.0 M785.0,389.4 L1330.0,365.6 M785.0,391.0 L1330.0,367.2 M785.0,392.6 L1330.0,368.8 M785.0,394.2 L1330.0,370.4 M785.0,395.8 L1330.0,372.0 M785.0,397.4 L1330.0,373.6 M785.0,399.0 L1330.0,375.2 M785.0,400.6 L1330.0,376.8 M785.0,402.2 L1330.0,378.4 M785.0,403.8 L1330.0,380.0 M785.0,405.4 L1330.0,381.6 M785.0,407.0 L1330.0,383.2 M785.0,408.6 L1330.0,384.8 M785.0,410.2 L1330.0,386.4 M785.0,411.8 L1330.0,388.0 M785.0,413.4 L1330.0,389.6 M785.0,415.0 L1330.0,391.2 M785.0,416.6 L1330.0,392.8 M785.0,418.2 L1330.0,394.4 M785.0,419.8 L1330.0,396.0 M785.0,421.4 L1330.0,397.6 M785.0,423.0 L1330.0,399.2 M785.0,424.6 L1330.0,400.8 M785.0,426.2 L1330.0,402.4 M785.0,427.8 L1330.0,404.0 M785.0,429.4 L1330.0,405.6 M785.0,431.0 L1330.0,407.2 M785.0,432.6 L1330.0,408.8 M785.0,434.2 L1330.0,410.4 M785.0,435.8 L1330.0,412.0 M785.0,437.4 L1330.0,413.6 M785.0,439.0 L1330.0,415.2 M785.0,440.6 L1330.0,416.8 M785.0,442.2 L1330.0,418.4 M785.0,443.8 L1330.0,420.0 M785.0,445.4 L1330.0,421.6 M785.0,447.0 L1330.0,423.2 M785.0,448.6 L1330.0,424.8 M785.0,450.2 L1330.0,426.4 M785.0,451.8 L1330.0,428.0 M785.0,453.4 L1330.0,429.6 M785.0,455.0 L1330.0,431.2 M785.0,456.6 L1330.0,432.8 M785.0,458.2 L1330.0,434.4 M785.0,459.8 L1330.0,436.0 M785.0,461.4 L1330.0,437.6 M785.0,463.0 L1330.0,439.2 M785.0,464.6 L1330.0,440.8 M785.0,466.2 L1330.0,442.4 M785.0,467.8 L1330.0,444.0 M785.0,469.4 L1330.0,445.6 M785.0,471.0 L1330.0,447.2 M785.0,472.6 L1330.0,448.8 M785.0,474.2 L1330.0,450.4 M785.0,475.8 L1330.0,452.0 M785.0,477.4 L1330.0,453.6 M785.0,479.0 L1330.0,455.2 M785.0,480.6 L1330.0,456.8 M785.0,482.2 L1330.0,458.4 M785.0,483.8 L1330.0,460.0 M785.0,485.4 L1330.0,461.6 M785.0,487.0 L1330.0,463.2 M785.0,488.6 L1330.0,464.8 M785.0,490.2 L1330.0,466.4 M785.0,491.8 L1330.0,468.0 M785.0,493.4 L1330.0,469.6 M785.0,495.0 L1330.0,471.2 "/>
+<path class="s-lane" d="M900.2,376.1 L900.3,376.1 L984.4,372.5 L984.6,372.5 L984.8,372.6 L1015.6,377.6 L1015.7,377.6 L1015.9,377.7 L1016.1,377.8 L1038.6,389.0 L1038.7,389.1 L1048.5,395.1 L1048.7,395.2 L1048.8,395.3 L1049.0,395.5 L1049.1,395.6 L1049.2,395.8 L1049.3,396.0 L1049.4,396.2 L1049.4,396.4 L1049.5,396.6 L1049.5,396.8 L1049.9,432.0 L1063.0,432.0 L1062.7,403.3 L1062.7,403.1 L1062.7,402.9 L1062.7,402.7 L1062.8,402.5 L1062.9,402.3 L1063.0,402.2 L1063.1,402.0 L1063.2,401.9 L1063.4,401.7 L1063.5,401.6 L1063.7,401.5 L1063.8,401.4 L1064.0,401.3 L1064.2,401.3 L1064.4,401.3 L1064.6,401.2 L1064.8,401.3 L1099.5,403.7 L1099.5,403.7 L1099.9,403.7 L1099.9,403.7 L1139.9,404.4 L1139.9,404.4 L1140.2,404.4 L1140.2,404.4 L1170.2,403.4 L1170.3,403.4 L1171.2,403.3 L1171.2,403.3 L1191.2,399.8 L1191.2,399.8 L1191.8,399.7 L1191.9,399.6 L1192.4,399.5 L1192.4,399.5 L1212.4,392.0 L1212.4,391.9 L1213.1,391.6 L1213.2,391.6 L1242.6,376.4 L1242.9,376.3 L1276.8,364.7 L1277.0,364.6 L1305.9,357.9 L1306.0,357.9 L1306.2,357.8 L1330.0,356.2 L1330.0,342.4 L1304.6,344.1 L1304.5,344.1 L1304.0,344.2 L1303.9,344.2 L1303.5,344.3 L1303.4,344.3 L1296.6,345.9 L1296.4,345.9 L1296.2,345.9 L1296.0,345.9 L1295.8,345.9 L1295.6,345.9 L1295.5,345.8 L1295.3,345.7 L1295.1,345.6 L1294.9,345.5 L1294.8,345.4 L1294.7,345.3 L1294.5,345.1 L1294.4,345.0 L1294.3,344.8 L1294.3,344.6 L1294.2,344.5 L1294.2,344.3 L1294.1,344.1 L1294.1,343.9 L1294.7,318.4 L1280.9,320.5 L1280.2,348.2 L1280.2,348.4 L1280.2,348.6 L1280.1,348.7 L1280.1,348.9 L1280.0,349.1 L1279.8,349.3 L1279.7,349.4 L1279.6,349.6 L1279.4,349.7 L1279.2,349.8 L1279.1,349.9 L1278.9,350.0 L1278.7,350.1 L1273.5,351.3 L1273.4,351.3 L1272.8,351.5 L1272.7,351.5 L1237.8,363.5 L1237.7,363.5 L1236.9,363.9 L1236.8,363.9 L1207.3,379.1 L1207.1,379.2 L1188.4,386.2 L1188.2,386.3 L1188.0,386.3 L1169.4,389.6 L1169.1,389.6 L1140.0,390.6 L1139.9,390.6 L1100.4,389.9 L1100.2,389.9 L1062.6,387.3 L1062.5,387.2 L1062.3,387.2 L1062.1,387.1 L1061.9,387.1 L1061.7,387.0 L1045.6,377.1 L1045.6,377.1 L1045.1,376.8 L1045.1,376.8 L1021.1,364.8 L1021.1,364.8 L1020.5,364.6 L1020.4,364.5 L1019.8,364.4 L1019.7,364.3 L1019.1,364.2 L1019.1,364.2 L986.1,358.8 L986.1,358.8 L985.5,358.7 L985.4,358.7 L984.7,358.7 L984.7,358.7 L899.8,362.3 L899.7,362.3 L785.0,365.6 L785.0,379.4 L900.2,376.1 Z"/>
+<path class="p-lawn" d="M985.7,354.3 L984.5,354.3 L967.0,355.1 L967.0,359.5 L984.7,358.7 L985.4,358.7 L986.1,358.8 L990.0,359.4 L990.0,355.0 L986.8,354.4 L985.7,354.3 Z M920.0,361.4 L962.0,359.7 L962.0,355.3 L920.0,357.0 L920.0,361.4 Z M863.0,358.9 L863.0,363.3 L899.8,362.3 L915.0,361.7 L915.0,357.3 L899.6,357.9 L863.0,358.9 Z M858.0,359.1 L832.0,359.8 L832.0,364.2 L858.0,363.5 L858.0,359.1 Z M792.0,361.0 L792.0,365.4 L806.0,365.0 L806.0,360.6 L792.0,361.0 Z M985.0,377.0 L985.0,372.6 L984.6,372.5 L984.6,372.5 L984.6,372.5 L955.0,373.8 L955.0,378.2 L984.3,376.9 L985.0,377.0 Z M906.0,380.3 L950.0,378.4 L950.0,374.0 L906.0,375.9 L906.0,380.3 Z M893.0,380.7 L893.0,376.3 L845.0,377.7 L845.0,382.1 L893.0,380.7 Z M840.0,377.8 L792.0,379.2 L792.0,383.6 L840.0,382.2 L840.0,377.8 Z M1068.5,292.0 L1069.0,323.0 L1078.0,336.0 L1092.5,336.0 L1092.0,325.0 L1079.0,306.0 L1068.5,292.0 Z M1040.0,305.5 L1024.0,301.0 L1016.0,333.0 L1013.0,350.0 L1031.0,355.5 L1044.5,350.0 L1044.5,320.0 L1040.0,305.5 Z M1266.0,340.0 L1258.0,340.0 L1230.0,343.8 L1205.0,347.4 L1183.0,351.0 L1183.0,368.5 L1188.0,375.0 L1198.0,373.3 L1222.0,365.3 L1246.0,356.5 L1262.0,347.5 L1266.0,340.0 Z M1098.0,388.6 L1172.0,383.8 L1172.0,377.3 L1159.0,378.2 L1098.0,381.2 L1098.0,388.6 Z M1240.0,384.0 L1212.0,397.5 L1214.0,401.4 L1268.0,398.6 L1281.5,393.0 L1281.5,370.5 L1268.0,373.0 L1240.0,384.0 Z M1018.0,398.5 L1038.5,419.5 L1047.0,419.5 L1047.0,410.0 L1040.0,402.5 L1028.0,394.0 L1018.0,398.5 Z M1295.5,409.0 L1287.0,409.0 L1287.0,463.0 L1295.5,463.0 L1295.5,409.0 Z M1313.5,409.0 L1305.0,409.0 L1305.0,463.0 L1313.5,463.0 L1313.5,409.0 Z"/>
+<path class="s-amat" d="M1024.4,249.0 L1013.9,252.8 L1015.0,282.2 L1012.8,282.5 L1017.8,289.8 L1033.5,302.1 L1047.5,313.2 L1047.4,362.4 L1047.8,369.5 L1059.4,374.0 L1068.2,380.6 L1068.2,308.5 L1068.0,287.1 L1067.1,285.7 L1063.4,282.0 L1052.1,265.0 L1050.8,261.4 L1044.9,255.2 L1036.0,241.5 L1024.4,249.0 Z"/>
+<path class="s-ramp" d="M786,359.2 L786,386.2 M789.5,359.1 L789.5,386.1"/>
+<path class="s-ramp" d="M1049.3,428.5 L1063.7,428.5 M1049.3,431.5 L1063.7,431.5"/>
+<path class="s-ramp" d="M1280.7,319.6 L1294.9,317.4 M1280.4,322.8 L1294.6,320.6"/>
+<path class="s-ramp" d="M1326.5,342.3 L1326.5,356 M1329.5,342.2 L1329.5,355.9"/>
+<circle class="p-bollard" cx="900.2" cy="376.1" r="0.42"/>
+<circle class="p-bollard" cx="903.8" cy="375.9" r="0.42"/>
+<circle class="p-bollard" cx="986.5" cy="372.8" r="0.42"/>
+<circle class="p-bollard" cx="990.0" cy="373.4" r="0.42"/>
+<circle class="p-bollard" cx="993.6" cy="374.0" r="0.42"/>
+<circle class="p-bollard" cx="997.1" cy="374.6" r="0.42"/>
+<circle class="p-bollard" cx="1000.7" cy="375.2" r="0.42"/>
+<circle class="p-bollard" cx="1004.3" cy="375.7" r="0.42"/>
+<circle class="p-bollard" cx="1007.8" cy="376.3" r="0.42"/>
+<circle class="p-bollard" cx="1011.4" cy="376.9" r="0.42"/>
+<circle class="p-bollard" cx="1014.9" cy="377.5" r="0.42"/>
+<circle class="p-bollard" cx="1018.2" cy="378.8" r="0.42"/>
+<circle class="p-bollard" cx="1021.4" cy="380.4" r="0.42"/>
+<circle class="p-bollard" cx="1024.7" cy="382.0" r="0.42"/>
+<circle class="p-bollard" cx="1027.9" cy="383.7" r="0.42"/>
+<circle class="p-bollard" cx="1031.1" cy="385.3" r="0.42"/>
+<circle class="p-bollard" cx="1034.3" cy="386.9" r="0.42"/>
+<circle class="p-bollard" cx="1037.5" cy="388.5" r="0.42"/>
+<circle class="p-bollard" cx="1040.7" cy="390.3" r="0.42"/>
+<circle class="p-bollard" cx="1043.7" cy="392.1" r="0.42"/>
+<circle class="p-bollard" cx="1046.8" cy="394.0" r="0.42"/>
+<circle class="p-bollard" cx="1049.4" cy="396.3" r="0.42"/>
+<circle class="p-bollard" cx="1049.5" cy="399.9" r="0.42"/>
+<circle class="p-bollard" cx="1049.5" cy="403.5" r="0.42"/>
+<circle class="p-bollard" cx="1049.6" cy="407.1" r="0.42"/>
+<circle class="p-bollard" cx="1049.6" cy="410.7" r="0.42"/>
+<circle class="p-bollard" cx="1049.7" cy="414.3" r="0.42"/>
+<circle class="p-bollard" cx="1049.7" cy="417.9" r="0.42"/>
+<circle class="p-bollard" cx="1049.7" cy="421.5" r="0.42"/>
+<circle class="p-bollard" cx="1049.8" cy="425.1" r="0.42"/>
+<circle class="p-bollard" cx="1049.8" cy="428.7" r="0.42"/>
+<circle class="p-bollard" cx="1062.9" cy="426.8" r="0.42"/>
+<circle class="p-bollard" cx="1062.9" cy="423.2" r="0.42"/>
+<circle class="p-bollard" cx="1062.8" cy="419.6" r="0.42"/>
+<circle class="p-bollard" cx="1062.8" cy="416.0" r="0.42"/>
+<circle class="p-bollard" cx="1062.8" cy="412.4" r="0.42"/>
+<circle class="p-bollard" cx="1062.7" cy="408.8" r="0.42"/>
+<circle class="p-bollard" cx="1062.7" cy="405.2" r="0.42"/>
+<circle class="p-bollard" cx="1063.3" cy="401.8" r="0.42"/>
+<circle class="p-bollard" cx="1066.8" cy="401.4" r="0.42"/>
+<circle class="p-bollard" cx="1070.4" cy="401.6" r="0.42"/>
+<circle class="p-bollard" cx="1074.0" cy="401.9" r="0.42"/>
+<circle class="p-bollard" cx="1077.5" cy="402.1" r="0.42"/>
+<circle class="p-bollard" cx="1081.1" cy="402.4" r="0.42"/>
+<circle class="p-bollard" cx="1084.7" cy="402.6" r="0.42"/>
+<circle class="p-bollard" cx="1088.3" cy="402.9" r="0.42"/>
+<circle class="p-bollard" cx="1091.9" cy="403.2" r="0.42"/>
+<circle class="p-bollard" cx="1095.5" cy="403.4" r="0.42"/>
+<circle class="p-bollard" cx="1099.1" cy="403.7" r="0.42"/>
+<circle class="p-bollard" cx="1102.7" cy="403.7" r="0.42"/>
+<circle class="p-bollard" cx="1106.3" cy="403.8" r="0.42"/>
+<circle class="p-bollard" cx="1109.9" cy="403.9" r="0.42"/>
+<circle class="p-bollard" cx="1113.5" cy="403.9" r="0.42"/>
+<circle class="p-bollard" cx="1117.1" cy="404.0" r="0.42"/>
+<circle class="p-bollard" cx="1120.7" cy="404.1" r="0.42"/>
+<circle class="p-bollard" cx="1124.3" cy="404.1" r="0.42"/>
+<circle class="p-bollard" cx="1127.9" cy="404.2" r="0.42"/>
+<circle class="p-bollard" cx="1131.5" cy="404.3" r="0.42"/>
+<circle class="p-bollard" cx="1135.1" cy="404.3" r="0.42"/>
+<circle class="p-bollard" cx="1138.7" cy="404.4" r="0.42"/>
+<circle class="p-bollard" cx="1142.3" cy="404.3" r="0.42"/>
+<circle class="p-bollard" cx="1145.9" cy="404.2" r="0.42"/>
+<circle class="p-bollard" cx="1149.5" cy="404.1" r="0.42"/>
+<circle class="p-bollard" cx="1153.1" cy="404.0" r="0.42"/>
+<circle class="p-bollard" cx="1156.7" cy="403.8" r="0.42"/>
+<circle class="p-bollard" cx="1160.3" cy="403.7" r="0.42"/>
+<circle class="p-bollard" cx="1163.9" cy="403.6" r="0.42"/>
+<circle class="p-bollard" cx="1167.5" cy="403.5" r="0.42"/>
+<circle class="p-bollard" cx="1171.1" cy="403.3" r="0.42"/>
+<circle class="p-bollard" cx="1174.6" cy="402.7" r="0.42"/>
+<circle class="p-bollard" cx="1178.2" cy="402.1" r="0.42"/>
+<circle class="p-bollard" cx="1181.7" cy="401.5" r="0.42"/>
+<circle class="p-bollard" cx="1185.3" cy="400.8" r="0.42"/>
+<circle class="p-bollard" cx="1188.8" cy="400.2" r="0.42"/>
+<circle class="p-bollard" cx="1192.3" cy="399.5" r="0.42"/>
+<circle class="p-bollard" cx="1195.7" cy="398.2" r="0.42"/>
+<circle class="p-bollard" cx="1199.1" cy="397.0" r="0.42"/>
+<circle class="p-bollard" cx="1202.4" cy="395.7" r="0.42"/>
+<circle class="p-bollard" cx="1205.8" cy="394.4" r="0.42"/>
+<circle class="p-bollard" cx="1209.2" cy="393.2" r="0.42"/>
+<circle class="p-bollard" cx="1212.5" cy="391.9" r="0.42"/>
+<circle class="p-bollard" cx="1215.8" cy="390.3" r="0.42"/>
+<circle class="p-bollard" cx="1219.0" cy="388.6" r="0.42"/>
+<circle class="p-bollard" cx="1222.2" cy="387.0" r="0.42"/>
+<circle class="p-bollard" cx="1225.4" cy="385.3" r="0.42"/>
+<circle class="p-bollard" cx="1228.6" cy="383.7" r="0.42"/>
+<circle class="p-bollard" cx="1231.8" cy="382.0" r="0.42"/>
+<circle class="p-bollard" cx="1235.0" cy="380.4" r="0.42"/>
+<circle class="p-bollard" cx="1238.1" cy="378.7" r="0.42"/>
+<circle class="p-bollard" cx="1241.3" cy="377.1" r="0.42"/>
+<circle class="p-bollard" cx="1244.7" cy="375.7" r="0.42"/>
+<circle class="p-bollard" cx="1248.1" cy="374.5" r="0.42"/>
+<circle class="p-bollard" cx="1251.5" cy="373.4" r="0.42"/>
+<circle class="p-bollard" cx="1254.9" cy="372.2" r="0.42"/>
+<circle class="p-bollard" cx="1258.3" cy="371.0" r="0.42"/>
+<circle class="p-bollard" cx="1261.7" cy="369.9" r="0.42"/>
+<circle class="p-bollard" cx="1265.1" cy="368.7" r="0.42"/>
+<circle class="p-bollard" cx="1268.5" cy="367.5" r="0.42"/>
+<circle class="p-bollard" cx="1271.9" cy="366.4" r="0.42"/>
+<circle class="p-bollard" cx="1275.3" cy="365.2" r="0.42"/>
+<circle class="p-bollard" cx="1278.8" cy="364.2" r="0.42"/>
+<circle class="p-bollard" cx="1282.3" cy="363.4" r="0.42"/>
+<circle class="p-bollard" cx="1285.8" cy="362.6" r="0.42"/>
+<circle class="p-bollard" cx="1289.3" cy="361.8" r="0.42"/>
+<circle class="p-bollard" cx="1292.8" cy="360.9" r="0.42"/>
+<circle class="p-bollard" cx="1296.3" cy="360.1" r="0.42"/>
+<circle class="p-bollard" cx="1299.8" cy="359.3" r="0.42"/>
+<circle class="p-bollard" cx="1303.3" cy="358.5" r="0.42"/>
+<circle class="p-bollard" cx="1306.8" cy="357.8" r="0.42"/>
+<circle class="p-bollard" cx="1310.4" cy="357.6" r="0.42"/>
+<circle class="p-bollard" cx="1314.0" cy="357.3" r="0.42"/>
+<circle class="p-bollard" cx="1317.6" cy="357.1" r="0.42"/>
+<circle class="p-bollard" cx="1321.2" cy="356.8" r="0.42"/>
+<circle class="p-bollard" cx="1324.8" cy="356.6" r="0.42"/>
+<circle class="p-bollard" cx="1327.4" cy="342.6" r="0.42"/>
+<circle class="p-bollard" cx="1323.9" cy="342.8" r="0.42"/>
+<circle class="p-bollard" cx="1320.3" cy="343.1" r="0.42"/>
+<circle class="p-bollard" cx="1316.7" cy="343.3" r="0.42"/>
+<circle class="p-bollard" cx="1313.1" cy="343.5" r="0.42"/>
+<circle class="p-bollard" cx="1309.5" cy="343.8" r="0.42"/>
+<circle class="p-bollard" cx="1305.9" cy="344.0" r="0.42"/>
+<circle class="p-bollard" cx="1302.3" cy="344.5" r="0.42"/>
+<circle class="p-bollard" cx="1298.8" cy="345.4" r="0.42"/>
+<circle class="p-bollard" cx="1295.3" cy="345.8" r="0.42"/>
+<circle class="p-bollard" cx="1294.2" cy="342.6" r="0.42"/>
+<circle class="p-bollard" cx="1294.2" cy="339.0" r="0.42"/>
+<circle class="p-bollard" cx="1294.3" cy="335.4" r="0.42"/>
+<circle class="p-bollard" cx="1294.4" cy="331.8" r="0.42"/>
+<circle class="p-bollard" cx="1294.5" cy="328.2" r="0.42"/>
+<circle class="p-bollard" cx="1294.6" cy="324.6" r="0.42"/>
+<circle class="p-bollard" cx="1294.7" cy="321.0" r="0.42"/>
+<circle class="p-bollard" cx="1280.7" cy="325.4" r="0.42"/>
+<circle class="p-bollard" cx="1280.7" cy="329.0" r="0.42"/>
+<circle class="p-bollard" cx="1280.6" cy="332.6" r="0.42"/>
+<circle class="p-bollard" cx="1280.5" cy="336.2" r="0.42"/>
+<circle class="p-bollard" cx="1280.4" cy="339.8" r="0.42"/>
+<circle class="p-bollard" cx="1280.3" cy="343.4" r="0.42"/>
+<circle class="p-bollard" cx="1280.3" cy="347.0" r="0.42"/>
+<circle class="p-bollard" cx="1278.9" cy="350.0" r="0.42"/>
+<circle class="p-bollard" cx="1275.4" cy="350.8" r="0.42"/>
+<circle class="p-bollard" cx="1271.9" cy="351.8" r="0.42"/>
+<circle class="p-bollard" cx="1268.5" cy="352.9" r="0.42"/>
+<circle class="p-bollard" cx="1265.1" cy="354.1" r="0.42"/>
+<circle class="p-bollard" cx="1261.7" cy="355.3" r="0.42"/>
+<circle class="p-bollard" cx="1258.3" cy="356.4" r="0.42"/>
+<circle class="p-bollard" cx="1254.9" cy="357.6" r="0.42"/>
+<circle class="p-bollard" cx="1251.5" cy="358.8" r="0.42"/>
+<circle class="p-bollard" cx="1248.1" cy="359.9" r="0.42"/>
+<circle class="p-bollard" cx="1244.7" cy="361.1" r="0.42"/>
+<circle class="p-bollard" cx="1241.3" cy="362.3" r="0.42"/>
+<circle class="p-bollard" cx="1237.9" cy="363.4" r="0.42"/>
+<circle class="p-bollard" cx="1234.6" cy="365.0" r="0.42"/>
+<circle class="p-bollard" cx="1231.4" cy="366.7" r="0.42"/>
+<circle class="p-bollard" cx="1228.2" cy="368.3" r="0.42"/>
+<circle class="p-bollard" cx="1225.0" cy="370.0" r="0.42"/>
+<circle class="p-bollard" cx="1221.8" cy="371.6" r="0.42"/>
+<circle class="p-bollard" cx="1218.6" cy="373.3" r="0.42"/>
+<circle class="p-bollard" cx="1215.4" cy="374.9" r="0.42"/>
+<circle class="p-bollard" cx="1212.2" cy="376.6" r="0.42"/>
+<circle class="p-bollard" cx="1209.0" cy="378.2" r="0.42"/>
+<circle class="p-bollard" cx="1205.8" cy="379.7" r="0.42"/>
+<circle class="p-bollard" cx="1202.4" cy="381.0" r="0.42"/>
+<circle class="p-bollard" cx="1199.0" cy="382.2" r="0.42"/>
+<circle class="p-bollard" cx="1195.7" cy="383.5" r="0.42"/>
+<circle class="p-bollard" cx="1192.3" cy="384.8" r="0.42"/>
+<circle class="p-bollard" cx="1188.9" cy="386.0" r="0.42"/>
+<circle class="p-bollard" cx="1185.4" cy="386.8" r="0.42"/>
+<circle class="p-bollard" cx="1181.9" cy="387.4" r="0.42"/>
+<circle class="p-bollard" cx="1178.3" cy="388.0" r="0.42"/>
+<circle class="p-bollard" cx="1174.8" cy="388.7" r="0.42"/>
+<circle class="p-bollard" cx="1171.2" cy="389.3" r="0.42"/>
+<circle class="p-bollard" cx="1167.7" cy="389.7" r="0.42"/>
+<circle class="p-bollard" cx="1164.1" cy="389.8" r="0.42"/>
+<circle class="p-bollard" cx="1160.5" cy="389.9" r="0.42"/>
+<circle class="p-bollard" cx="1156.9" cy="390.0" r="0.42"/>
+<circle class="p-bollard" cx="1153.3" cy="390.2" r="0.42"/>
+<circle class="p-bollard" cx="1149.7" cy="390.3" r="0.42"/>
+<circle class="p-bollard" cx="1146.1" cy="390.4" r="0.42"/>
+<circle class="p-bollard" cx="1142.5" cy="390.5" r="0.42"/>
+<circle class="p-bollard" cx="1138.9" cy="390.6" r="0.42"/>
+<circle class="p-bollard" cx="1135.3" cy="390.5" r="0.42"/>
+<circle class="p-bollard" cx="1131.7" cy="390.5" r="0.42"/>
+<circle class="p-bollard" cx="1128.1" cy="390.4" r="0.42"/>
+<circle class="p-bollard" cx="1124.5" cy="390.3" r="0.42"/>
+<circle class="p-bollard" cx="1120.9" cy="390.3" r="0.42"/>
+<circle class="p-bollard" cx="1117.3" cy="390.2" r="0.42"/>
+<circle class="p-bollard" cx="1113.7" cy="390.1" r="0.42"/>
+<circle class="p-bollard" cx="1110.1" cy="390.1" r="0.42"/>
+<circle class="p-bollard" cx="1106.5" cy="390.0" r="0.42"/>
+<circle class="p-bollard" cx="1102.9" cy="389.9" r="0.42"/>
+<circle class="p-bollard" cx="1095.7" cy="389.6" r="0.42"/>
+<circle class="p-bollard" cx="1092.1" cy="389.3" r="0.42"/>
+<circle class="p-bollard" cx="1088.5" cy="389.1" r="0.42"/>
+<circle class="p-bollard" cx="1084.9" cy="388.8" r="0.42"/>
+<circle class="p-bollard" cx="1081.3" cy="388.6" r="0.42"/>
+<circle class="p-bollard" cx="1077.7" cy="388.3" r="0.42"/>
+<circle class="p-bollard" cx="1074.1" cy="388.1" r="0.42"/>
+<circle class="p-bollard" cx="1070.6" cy="387.8" r="0.42"/>
+<circle class="p-bollard" cx="1067.0" cy="387.6" r="0.42"/>
+<circle class="p-bollard" cx="1063.4" cy="387.3" r="0.42"/>
+<circle class="p-bollard" cx="1060.1" cy="386.0" r="0.42"/>
+<circle class="p-bollard" cx="1057.0" cy="384.1" r="0.42"/>
+<circle class="p-bollard" cx="1054.0" cy="382.2" r="0.42"/>
+<circle class="p-bollard" cx="1050.9" cy="380.3" r="0.42"/>
+<circle class="p-bollard" cx="1047.8" cy="378.5" r="0.42"/>
+<circle class="p-bollard" cx="1044.7" cy="376.6" r="0.42"/>
+<circle class="p-bollard" cx="1041.5" cy="375.0" r="0.42"/>
+<circle class="p-bollard" cx="1038.3" cy="373.4" r="0.42"/>
+<circle class="p-bollard" cx="1035.1" cy="371.8" r="0.42"/>
+<circle class="p-bollard" cx="1031.8" cy="370.2" r="0.42"/>
+<circle class="p-bollard" cx="1028.6" cy="368.6" r="0.42"/>
+<circle class="p-bollard" cx="1025.4" cy="367.0" r="0.42"/>
+<circle class="p-bollard" cx="1022.2" cy="365.4" r="0.42"/>
+<circle class="p-bollard" cx="1018.8" cy="364.1" r="0.42"/>
+<circle class="p-bollard" cx="1015.3" cy="363.6" r="0.42"/>
+<circle class="p-bollard" cx="1011.7" cy="363.0" r="0.42"/>
+<circle class="p-bollard" cx="1008.2" cy="362.4" r="0.42"/>
+<circle class="p-bollard" cx="1004.6" cy="361.8" r="0.42"/>
+<circle class="p-bollard" cx="1001.1" cy="361.2" r="0.42"/>
+<circle class="p-bollard" cx="997.5" cy="360.7" r="0.42"/>
+<circle class="p-bollard" cx="993.9" cy="360.1" r="0.42"/>
+<circle class="p-bollard" cx="965.3" cy="359.5" r="0.42"/>
+<circle class="p-bollard" cx="918.5" cy="361.5" r="0.42"/>
+<circle class="p-bollard" cx="860.9" cy="363.4" r="0.42"/>
+<circle class="p-bollard" cx="828.6" cy="364.3" r="0.42"/>
+<circle class="p-bollard" cx="825.0" cy="364.4" r="0.42"/>
+<circle class="p-bollard" cx="821.4" cy="364.5" r="0.42"/>
+<circle class="p-bollard" cx="817.8" cy="364.6" r="0.42"/>
+<circle class="p-bollard" cx="814.2" cy="364.7" r="0.42"/>
+<circle class="p-bollard" cx="810.6" cy="364.8" r="0.42"/>
+<circle class="p-bollard" cx="789.0" cy="365.4" r="0.42"/>
+<circle class="p-bollard" cx="788.8" cy="379.3" r="0.42"/>
+<circle class="p-bollard" cx="842.8" cy="377.7" r="0.42"/>
+<circle class="p-bollard" cx="896.8" cy="376.2" r="0.42"/>
+<rect class="p-bench" x="1035.7" y="256.6" width="4.1" height="0.9" transform="rotate(-14 1037.7 257.0)"/>
+<rect class="p-bench" x="1031.2" y="257.8" width="4.1" height="0.9" transform="rotate(-14 1033.2 258.2)"/>
+<rect class="p-bench" x="1056.5" y="285.1" width="4.1" height="0.9" transform="rotate(54 1058.5 285.5)"/>
+<rect class="p-bench" x="1059.2" y="288.9" width="4.1" height="0.9" transform="rotate(54 1061.2 289.3)"/>
+<rect class="p-bench" x="1023.5" y="289.2" width="4.1" height="0.9" transform="rotate(39 1025.5 289.7)"/>
+<rect class="p-bench" x="1029.7" y="294.2" width="4.1" height="0.9" transform="rotate(38 1031.7 294.6)"/>
+<rect class="p-bench" x="1033.5" y="297.2" width="4.1" height="0.9" transform="rotate(38 1035.5 297.6)"/>
+<rect class="p-bench" x="1058.2" y="305.6" width="4.1" height="0.9" transform="rotate(63 1060.3 306.0)"/>
+<rect class="p-bench" x="1060.5" y="309.8" width="4.1" height="0.9" transform="rotate(63 1062.5 310.2)"/>
+<rect class="p-bench" x="1050.0" y="346.7" width="4.1" height="0.9" transform="rotate(0 1052.0 347.1)"/>
+<rect class="p-bench" x="1050.0" y="354.4" width="4.1" height="0.9" transform="rotate(0 1052.0 354.9)"/>
+<g transform="rotate(38 1029.9 281.5)"><rect class="p-table" x="1027.0" y="279.9" width="5.8" height="3.2"/><path class="p-net" d="M1029.9,279.9 V283.1"/></g>
+<g transform="rotate(38 1039.3 290.0)"><rect class="p-table" x="1036.4" y="288.4" width="5.8" height="3.2"/><path class="p-net" d="M1039.3,288.4 V291.6"/></g>
+<rect class="p-picnic" x="1053.8" y="349.9" width="4.1" height="2"/>
+<circle class="p-water" cx="1062" cy="338" r="1.7"/><circle class="p-waterline" cx="1062" cy="338" r="0.9"/>
+<rect class="p-chess" x="1077.1" y="351.1" width="1.8" height="1.8"/><path class="p-chessgrid" d="M1078.0,351.1 V352.9 M1077.1,352 H1078.8999999999999"/>
+<rect class="p-chess" x="1081.1" y="351.1" width="1.8" height="1.8"/><path class="p-chessgrid" d="M1082.0,351.1 V352.9 M1081.1,352 H1082.8999999999999"/>
+<path class="p-rack" transform="rotate(0 1016.6 351.3)" d="M1014.2 351.3 H1019.0 M1014.8000000000001 350.2 V352.40000000000003 M1016.0 350.2 V352.40000000000003 M1017.2 350.2 V352.40000000000003 M1018.4 350.2 V352.40000000000003"/>
+<path class="p-rack" transform="rotate(0 1023.7 352.7)" d="M1021.3000000000001 352.7 H1026.1000000000001 M1021.9000000000001 351.59999999999997 V353.8 M1023.1 351.59999999999997 V353.8 M1024.3 351.59999999999997 V353.8 M1025.5 351.59999999999997 V353.8"/>
+<path class="p-rack" transform="rotate(0 1176 374.7)" d="M1173.6 374.7 H1178.4 M1174.2 373.59999999999997 V375.8 M1175.4 373.59999999999997 V375.8 M1176.6 373.59999999999997 V375.8 M1177.8 373.59999999999997 V375.8"/>
+<path class="p-rack" transform="rotate(0 1262 402)" d="M1259.6 402 H1264.4 M1260.2 400.9 V403.1 M1261.4 400.9 V403.1 M1262.6 400.9 V403.1 M1263.8 400.9 V403.1"/>
+<path class="p-rack" transform="rotate(0 1300 404)" d="M1297.6 404 H1302.4 M1298.2 402.9 V405.1 M1299.4 402.9 V405.1 M1300.6 402.9 V405.1 M1301.8 402.9 V405.1"/>
+<circle class="p-umbrella" cx="1118" cy="408.7" r="1.5"/><rect class="p-dtable" x="1117.55" y="408.25" width="0.9" height="0.9"/>
+<circle class="p-umbrella" cx="1124" cy="408.4" r="1.5"/><rect class="p-dtable" x="1123.55" y="407.95" width="0.9" height="0.9"/>
+<circle class="p-umbrella" cx="1130" cy="408.1" r="1.5"/><rect class="p-dtable" x="1129.55" y="407.65000000000003" width="0.9" height="0.9"/>
+<circle class="p-umbrella" cx="1136" cy="407.8" r="1.5"/><rect class="p-dtable" x="1135.55" y="407.35" width="0.9" height="0.9"/>
+<rect class="p-bench" x="1198.0" y="369.6" width="4.1" height="0.9" transform="rotate(-17 1200.0 370.0)"/>
+<rect class="p-bench" x="1230.0" y="359.6" width="4.1" height="0.9" transform="rotate(-20 1232.0 360.0)"/>
+<rect class="p-bench" x="1234.0" y="395.6" width="4.1" height="0.9" transform="rotate(-22 1236.0 396.0)"/>
+<rect class="p-bench" x="1256.0" y="388.6" width="4.1" height="0.9" transform="rotate(-22 1258.0 389.0)"/>
+<rect class="v-shelter" x="812.5" y="356.6" width="12" height="1.8" transform="rotate(-1.7 818.5 357.5)"/>
+<path class="s-busline" d="M808,364.4 L830,363.7"/>
+<circle class="t-exist" cx="1249.2" cy="352.4" r="13.6"/><circle class="t-trunkex" cx="1249.2" cy="352.4" r="0.5"/>
+<circle class="t-exist" cx="1237" cy="354.3" r="10.5"/><circle class="t-trunkex" cx="1237" cy="354.3" r="0.5"/>
+<circle class="t-exist" cx="1186.1" cy="370.2" r="8.4"/><circle class="t-trunkex" cx="1186.1" cy="370.2" r="0.5"/>
+<circle class="t-exist" cx="1178.2" cy="384.9" r="7.3"/><circle class="t-trunkex" cx="1178.2" cy="384.9" r="0.5"/>
+<circle class="t-exist" cx="1201" cy="361.1" r="7.3"/><circle class="t-trunkex" cx="1201" cy="361.1" r="0.5"/>
+<circle class="t-exist" cx="1112.1" cy="387.5" r="7.3"/><circle class="t-trunkex" cx="1112.1" cy="387.5" r="0.5"/>
+<circle class="t-exist" cx="1224.2" cy="356.2" r="7.3"/><circle class="t-trunkex" cx="1224.2" cy="356.2" r="0.5"/>
+<circle class="t-exist" cx="1153.5" cy="385.7" r="6.3"/><circle class="t-trunkex" cx="1153.5" cy="385.7" r="0.5"/>
+<circle class="t-exist" cx="1125.3" cy="386.7" r="6.3"/><circle class="t-trunkex" cx="1125.3" cy="386.7" r="0.5"/>
+<circle class="t-exist" cx="1099.2" cy="387.8" r="5.2"/><circle class="t-trunkex" cx="1099.2" cy="387.8" r="0.5"/>
+<circle class="t-exist" cx="1072.9" cy="313.1" r="5.2"/><circle class="t-trunkex" cx="1072.9" cy="313.1" r="0.5"/>
+<circle class="t-exist" cx="1140.4" cy="386.2" r="5.2"/><circle class="t-trunkex" cx="1140.4" cy="386.2" r="0.5"/>
+<circle class="t-exist" cx="1082.1" cy="328.1" r="5.2"/><circle class="t-trunkex" cx="1082.1" cy="328.1" r="0.5"/>
+<circle class="t-exist" cx="1087.5" cy="330.7" r="4.2"/><circle class="t-trunkex" cx="1087.5" cy="330.7" r="0.5"/>
+<circle class="t-exist" cx="1211.3" cy="359" r="2.6"/><circle class="t-trunkex" cx="1211.3" cy="359" r="0.5"/>
+<circle class="t-exist" cx="1071.6" cy="428.8" r="2.6"/><circle class="t-trunkex" cx="1071.6" cy="428.8" r="0.5"/>
+<circle class="t-exist" cx="1042.5" cy="430.7" r="2.6"/><circle class="t-trunkex" cx="1042.5" cy="430.7" r="0.5"/>
+<circle class="t-exist" cx="1026" cy="332.7" r="2.6"/><circle class="t-trunkex" cx="1026" cy="332.7" r="0.5"/>
+<circle class="t-exist" cx="1168.2" cy="385.3" r="2.6"/><circle class="t-trunkex" cx="1168.2" cy="385.3" r="0.5"/>
+<circle class="t-exist" cx="1034.2" cy="342.8" r="2.6"/><circle class="t-trunkex" cx="1034.2" cy="342.8" r="0.5"/>
+<circle class="t-exist" cx="1042.3" cy="417.8" r="2.6"/><circle class="t-trunkex" cx="1042.3" cy="417.8" r="0.5"/>
+<circle class="t-exist" cx="1036.8" cy="326.1" r="2.6"/><circle class="t-trunkex" cx="1036.8" cy="326.1" r="0.5"/>
+<circle class="t-canopy" cx="800.2" cy="362.9" r="3.6"/><circle class="t-trunk" cx="800.2" cy="362.9" r="0.45"/>
+<circle class="t-canopy" cx="849.7" cy="361.5" r="3.6"/><circle class="t-trunk" cx="849.7" cy="361.5" r="0.45"/>
+<circle class="t-canopy" cx="866.2" cy="361.1" r="3.6"/><circle class="t-trunk" cx="866.2" cy="361.1" r="0.45"/>
+<circle class="t-canopy" cx="882.7" cy="360.6" r="3.6"/><circle class="t-trunk" cx="882.7" cy="360.6" r="0.45"/>
+<circle class="t-canopy" cx="899.2" cy="360.1" r="3.6"/><circle class="t-trunk" cx="899.2" cy="360.1" r="0.45"/>
+<circle class="t-canopy" cx="932.2" cy="358.7" r="3.6"/><circle class="t-trunk" cx="932.2" cy="358.7" r="0.45"/>
+<circle class="t-canopy" cx="948.7" cy="358.0" r="3.6"/><circle class="t-trunk" cx="948.7" cy="358.0" r="0.45"/>
+<circle class="t-canopy" cx="981.6" cy="356.6" r="3.6"/><circle class="t-trunk" cx="981.6" cy="356.6" r="0.45"/>
+<circle class="t-canopy" cx="808.7" cy="380.9" r="3.6"/><circle class="t-trunk" cx="808.7" cy="380.9" r="0.45"/>
+<circle class="t-canopy" cx="825.2" cy="380.4" r="3.6"/><circle class="t-trunk" cx="825.2" cy="380.4" r="0.45"/>
+<circle class="t-canopy" cx="858.2" cy="379.5" r="3.6"/><circle class="t-trunk" cx="858.2" cy="379.5" r="0.45"/>
+<circle class="t-canopy" cx="874.7" cy="379.0" r="3.6"/><circle class="t-trunk" cx="874.7" cy="379.0" r="0.45"/>
+<circle class="t-canopy" cx="924.2" cy="377.3" r="3.6"/><circle class="t-trunk" cx="924.2" cy="377.3" r="0.45"/>
+<circle class="t-canopy" cx="940.7" cy="376.6" r="3.6"/><circle class="t-trunk" cx="940.7" cy="376.6" r="0.45"/>
+<circle class="t-canopy" cx="973.6" cy="375.2" r="3.6"/><circle class="t-trunk" cx="973.6" cy="375.2" r="0.45"/>
+<circle class="t-canopy" cx="1031.5" cy="256.2" r="3.6"/><circle class="t-trunk" cx="1031.5" cy="256.2" r="0.45"/>
+<circle class="t-canopy" cx="1028.5" cy="292.2" r="3.6"/><circle class="t-trunk" cx="1028.5" cy="292.2" r="0.45"/>
+<circle class="t-canopy" cx="1038.4" cy="300.0" r="3.6"/><circle class="t-trunk" cx="1038.4" cy="300.0" r="0.45"/>
+<circle class="t-canopy" cx="1064.3" cy="313.3" r="3.6"/><circle class="t-trunk" cx="1064.3" cy="313.3" r="0.45"/>
+<circle class="t-canopy" cx="1226.0" cy="391.5" r="3.6"/><circle class="t-trunk" cx="1226.0" cy="391.5" r="0.45"/>
+<circle class="t-canopy" cx="1246.0" cy="383.5" r="3.6"/><circle class="t-trunk" cx="1246.0" cy="383.5" r="0.45"/>
+<circle class="t-canopy" cx="1266.0" cy="377.0" r="3.6"/><circle class="t-trunk" cx="1266.0" cy="377.0" r="0.45"/>
+<circle class="t-canopy" cx="1276.0" cy="389.0" r="3.6"/><circle class="t-trunk" cx="1276.0" cy="389.0" r="0.45"/>
+<circle class="t-canopy" cx="1291.2" cy="414.0" r="3.6"/><circle class="t-trunk" cx="1291.2" cy="414.0" r="0.45"/>
+<circle class="t-canopy" cx="1291.2" cy="428.0" r="3.6"/><circle class="t-trunk" cx="1291.2" cy="428.0" r="0.45"/>
+<circle class="t-canopy" cx="1291.2" cy="442.0" r="3.6"/><circle class="t-trunk" cx="1291.2" cy="442.0" r="0.45"/>
+<circle class="t-canopy" cx="1291.2" cy="456.0" r="3.6"/><circle class="t-trunk" cx="1291.2" cy="456.0" r="0.45"/>
+<circle class="t-canopy" cx="1309.2" cy="414.0" r="3.6"/><circle class="t-trunk" cx="1309.2" cy="414.0" r="0.45"/>
+<circle class="t-canopy" cx="1309.2" cy="428.0" r="3.6"/><circle class="t-trunk" cx="1309.2" cy="428.0" r="0.45"/>
+<circle class="t-canopy" cx="1309.2" cy="442.0" r="3.6"/><circle class="t-trunk" cx="1309.2" cy="442.0" r="0.45"/>
+<circle class="t-canopy" cx="1309.2" cy="456.0" r="3.6"/><circle class="t-trunk" cx="1309.2" cy="456.0" r="0.45"/>
+<circle class="t-canopy" cx="1028.0" cy="404.5" r="3.6"/><circle class="t-trunk" cx="1028.0" cy="404.5" r="0.45"/>
+<path class="p-boundary" d="M785.0,352.6 L893.0,348.6 L990.0,343.6 L1005.0,341.0 L1022.0,302.0 L991.0,252.0 L1014.0,252.0 L1036.0,241.0 L1037.5,240.8 L1095.0,328.0 L1096.5,381.0 L1160.0,377.0 L1160.0,373.0 L1172.0,372.5 L1172.0,363.0 L1180.0,362.5 L1180.0,347.5 L1205.0,343.5 L1230.0,340.0 L1262.0,336.0 L1271.0,322.0 L1310.0,316.0 L1314.0,331.0 L1318.0,335.0 L1330.0,333.0 L1330.0,375.0 L1318.0,377.0 L1317.5,470.0 L1283.0,470.0 L1283.0,404.5 L1077.0,413.3 L1077.0,432.0 L1036.0,432.0 L1036.0,418.0 L1003.0,384.5 L990.0,385.6 L785.0,393.7 L785.0,352.6 Z"/></svg>
