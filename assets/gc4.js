@@ -125,7 +125,9 @@ const map=new ML.Map({container:$('.mp__map',el),style,bounds:LLB(fitB),fitBound
   renderWorldCopies:false,attributionControl:false,dragRotate:false,pitchWithRotate:false,touchPitch:false,boxZoom:false,fadeDuration:100,locale:LOCALE,cooperativeGestures:!desk.matches});
 map.touchZoomRotate.disableRotation(); map.keyboard.disableRotation();
 const fitZ=map.getZoom(); map.setMinZoom(fitZ-0.6);
-el.dataset.s='domani'; el.classList.add('is-booting'); map.once('idle',()=>{ el.classList.add('is-live'); el.classList.remove('is-booting'); }); setTimeout(()=>el.classList.add('is-live'),6000);
+el.dataset.s='domani'; el.classList.add('is-live');
+// the map appears in one go, once its tiles are in, instead of square by square
+const shown=()=>el.classList.add('is-ready'); map.once('idle',shown); setTimeout(shown,5000);
 
 /* controls */
 const I={plus:'<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
@@ -155,7 +157,7 @@ desk.addEventListener('change',()=>{ if(!map.cooperativeGestures) return; if(des
 map.on('load',()=>{
   map.addSource('zones',{type:'geojson',data:{type:'FeatureCollection',features:(zone?[zone.id==='via-casoretto'&&VIEW.casUnion?Object.assign({},zone,{parts:VIEW.casUnion}):zone]:drawOrder).map((p,i)=>feat(p,P.indexOf(p)))}});
   map.addLayer({id:'zones-fill',type:'fill',source:'zones',paint:{'fill-color':'#1c44ff','fill-opacity':zone?0:['case',['boolean',['feature-state','hov'],false],0.34,0.18]}});
-  map.addLayer({id:'zones-line',type:'line',source:'zones',paint:{'line-color':'#1c44ff','line-width':zone?2:1.6,'line-opacity':zone?0.75:0.9,'line-dasharray':zone?[3,2]:[1,0]}});
+  map.addLayer({id:'zones-line',type:'line',source:'zones',paint:{'line-color':'#1c44ff','line-width':1.6,'line-opacity':zone?0.8:0.9,'line-dasharray':[1,0]}});
   relayout(); });
 
 /* ---------- home: the eight names, placed next to their zone, never overlapping ---------- */
@@ -196,10 +198,13 @@ if(!zone){
     for(const g of [...L].sort((a,b)=>PRIO.indexOf(a.p.id)-PRIO.indexOf(b.p.id))){ if(!g.w){ g.w=g.t.offsetWidth; g.h=g.t.offsetHeight; }
       const an=AT[g.p.id]||g.p.anchor, A=P2(an[0],an[1]);
       if(A.x<0||A.y<0||A.x>W||A.y>H){ g.el.classList.add('is-off'); g.A=null; continue; }
-      const pi=DIRS.indexOf(PREF[g.p.id]||'n'), cands=[];
-      DIRS.forEach((dir,i)=>{ const d=Math.min(Math.abs(i-pi),8-Math.abs(i-pi)); for(let gap=18;gap<=170;gap+=8) cands.push({dir,gap,cost:gap+d*d*14}); });
+      const pref=PREF[g.p.id]||'n', main=pref.includes('n')?'n':pref.includes('s')?'s':pref, cands=[];
+      const order={n:['n','s','e','w'],s:['s','n','e','w'],e:['e','w','n','s'],w:['w','e','n','s']}[main];
+      order.forEach((dir,di)=>{ for(let gap=16;gap<=170;gap+=8){
+        if(dir==='n'||dir==='s'){ for(const f of [0,-.3,.3,-.42,.42]){ const x=A.x-g.w/2+f*g.w, y=dir==='n'?A.y-gap-g.h:A.y+gap; cands.push({q:{x,y,r:x+g.w,b:y+g.h},cost:gap+Math.abs(f)*40+di*60}); } }
+        else { for(const f of [0,-.25,.25]){ const y=A.y-g.h/2+f*g.h, x=dir==='e'?A.x+gap:A.x-gap-g.w; cands.push({q:{x,y,r:x+g.w,b:y+g.h},cost:gap+Math.abs(f)*30+di*60}); } } } });
       cands.sort((a,b)=>a.cost-b.cost);
-      let r=null; for(const soft of [false,true]){ for(const cd of cands){ const q=rectAt(A,cd.dir,g.w,g.h,cd.gap); if(!clear(q,soft)) continue; const n=nearPt(q,A);
+      let r=null; for(const soft of [false,true]){ for(const cd of cands){ const q=cd.q; if(!clear(q,soft)) continue; const n=nearPt(q,A);
           if(leads.some(l=>segHits(l[0],l[1],q))||taken.some(t=>segHits(n,A,t))) continue; if(!soft&&crossesOther(n,A,g.p.id)) continue; r=q; break; } if(r) break; }
       if(!r){ g.el.classList.add('is-off'); g.A=null; continue; }
       taken.push(r); leads.push([nearPt(r,A),A]); g.A=map.unproject([A.x,A.y]); g.el.classList.remove('is-off');
