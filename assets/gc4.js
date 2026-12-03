@@ -144,9 +144,9 @@ const setS=s=>{ el.dataset.s=s; seg.forEach(b=>b.setAttribute('aria-pressed',Str
 seg.forEach(b=>b.addEventListener('click',()=>setS(b.dataset.s)));
 const lgb=$('.mp__lgb',el), lg=$('.mp__lg',el);
 lgb.addEventListener('click',()=>{ const o=lg.hidden; lg.hidden=!o; lgb.setAttribute('aria-expanded',String(o)); });
-// no full screen: on the phone one finger scrolls the page and two fingers move and zoom the map, with the + and − buttons always there
-function applyMode(){ const d=desk.matches;
-  [map.dragPan,map.scrollZoom,map.keyboard].forEach(h=>d?h.enable():h.disable());
+// no full screen: one finger moves the map, two fingers zoom; the map stays shorter than the screen, so the page can still be scrolled above and below it
+function applyMode(){ const d=desk.matches; map.dragPan.enable();
+  [map.scrollZoom,map.keyboard].forEach(h=>d?h.enable():h.disable());
   map.touchZoomRotate.enable(); map.touchZoomRotate.disableRotation(); map.doubleClickZoom.enable(); map.keyboard.disableRotation();
   el.classList.toggle('is-touch',!d); }
 desk.addEventListener('change',applyMode); applyMode();
