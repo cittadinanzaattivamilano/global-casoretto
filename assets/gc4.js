@@ -164,7 +164,7 @@ if(!zone){
   const layer=document.createElement('div'); layer.className='gl-layer'; map.getCanvasContainer().appendChild(layer);
   let dragT=0; map.on('dragstart',()=>{ dragT=Date.now(); });
   const L=P.map(p=>{ const g=document.createElement('div'); g.className='gl is-off';
-    g.innerHTML=`<svg class="gl__ld" width="1" height="1" aria-hidden="true"></svg><a class="gl__t" href="${p.id}/">${p.id==='via-casoretto'?'Via <br class="gl__br">Casoretto':esc(p.name)}</a>`;
+    g.innerHTML=`<svg class="gl__ld" width="1" height="1" aria-hidden="true"></svg><a class="gl__t" href="${p.id}/">${esc(p.name)}</a>`;
     layer.appendChild(g); const t=g.lastElementChild; t.addEventListener('click',e=>{ if(Date.now()-dragT<250) e.preventDefault(); });
     t.addEventListener('pointerenter',()=>hl(p.id,true)); t.addEventListener('pointerleave',()=>hl(p.id,false));
     return {p,el:g,t,sv:g.firstElementChild,pos:-1,w:0,h:0,A:null}; });
@@ -187,10 +187,12 @@ if(!zone){
       if(prev){ const n=Math.ceil(Math.hypot(P0.x-prev.x,P0.y-prev.y)/6); for(let i=1;i<=n;i++) zpts.push({x:prev.x+(P0.x-prev.x)*i/n,y:prev.y+(P0.y-prev.y)*i/n,id:p.id}); } prev=P0; } }
     const KIN={'san-materno':'via-casoretto','via-casoretto':'san-materno'};
     const crossesOther=(a,b,id)=>{ const L2=Math.hypot(b.x-a.x,b.y-a.y), n=Math.max(2,Math.ceil(L2/4)); for(let i=1;i<n;i++){ if(L2*(1-i/n)<12) continue; const x=a.x+(b.x-a.x)*i/n, y=a.y+(b.y-a.y)*i/n; for(const z of zpts) if(z.id!==id&&z.id!==KIN[id]&&Math.abs(z.x-x)<3.5&&Math.abs(z.y-y)<3.5) return true; } return false; };
-    const clear=(r,soft)=>{ if(r.x<M||r.y<M||r.r>W-M||r.b>H-M) return false;
+    // via Casoretto may sit over the outline of via Teodosio, so its line stays short in the middle of the street
+    const OVER={'via-casoretto':'via-teodosio'};
+    const clear=(r,soft,id)=>{ if(r.x<M||r.y<M||r.r>W-M||r.b>H-M) return false;
       const air=soft?6:AIR; if(taken.some(q=>r.x<q.r+air&&r.r>q.x-air&&r.y<q.b+air&&r.b>q.y-air)) return false;
       if(anchorsPx.some(a=>a.x>r.x-10&&a.x<r.r+10&&a.y>r.y-10&&a.y<r.b+10)) return false;
-      if(!soft) for(const z of zpts) if(z.x>r.x-4&&z.x<r.r+4&&z.y>r.y-4&&z.y<r.b+4) return false; return true; };
+      if(!soft) for(const z of zpts) if(z.id!==OVER[id]&&z.x>r.x-4&&z.x<r.r+4&&z.y>r.y-4&&z.y<r.b+4) return false; return true; };
     const P2=(x,y)=>map.project(toLL(x,y));
     const centre=p=>{ let best=null; for(const r of p.parts){ let A=0,cx=0,cy=0; for(let i=0;i<r.length;i++){ const a=r[i], c=r[(i+1)%r.length], k=a[0]*c[1]-c[0]*a[1]; A+=k; cx+=(a[0]+c[0])*k; cy+=(a[1]+c[1])*k; }
         if(Math.abs(A)>1e-6&&(!best||Math.abs(A)>best[2])) best=[cx/(3*A),cy/(3*A),Math.abs(A)]; } return best?[best[0],best[1]]:p.anchor; };
@@ -214,7 +216,7 @@ if(!zone){
             cands.push({q:{x,y,r:x+g.w,b:y+g.h},cost:gap+di*60+ai*6}); }
           else { const y=A0.y-g.h/2, x=dir==='e'?A0.x+gap:A0.x-gap-g.w; cands.push({q:{x,y,r:x+g.w,b:y+g.h},cost:gap+di*60+ai*6}); } } });
         cands.sort((a,b)=>a.cost-b.cost);
-        for(const cd of cands){ if(best&&cd.cost>=best.cost) break; const q=cd.q; if(!clear(q,soft)) continue; const n=nearPt(q,A0);
+        for(const cd of cands){ if(best&&cd.cost>=best.cost) break; const q=cd.q; if(!clear(q,soft,g.p.id)) continue; const n=nearPt(q,A0);
           if(leads.some(l=>segHits(l[0],l[1],q))||taken.some(t=>segHits(n,A0,t))) continue; if(!soft&&crossesOther(n,A0,g.p.id)) continue; best={q,A0,cost:cd.cost}; break; } });
         if(best){ r=best.q; A=best.A0; break search; } }
       if(!r){ g.el.classList.add('is-off'); g.A=null; continue; }

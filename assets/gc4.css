@@ -268,5 +268,4 @@ ol,ul{padding:0;list-style:none}
 
 .pm[hidden],.pmd[hidden]{display:none}
 .pmd.is-sub:not(.is-on){width:7px;height:7px;margin:-3.5px 0 0 -3.5px;background:#7d93ff;box-shadow:0 0 0 1.5px #fff}
-.gl__br{display:none}
-@media (max-width:999px){.gl__br{display:inline}}
+@media (max-width:999px){.gl__t{font-size:11px;line-height:14px;padding:4px 6px}}
