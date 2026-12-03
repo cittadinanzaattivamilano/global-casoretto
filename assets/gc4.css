@@ -91,7 +91,7 @@ body.has-fs{overflow:hidden}
 .gl-layer{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}
 .gl{position:absolute;left:0;top:0;will-change:transform;transition:opacity .2s}
 .gl.is-off{opacity:0;pointer-events:none!important;visibility:hidden}
-.gl__t{position:absolute;left:0;top:0;display:block;white-space:nowrap;font-weight:700;border:0;margin:0;cursor:pointer;pointer-events:auto;padding:6px 9px;font-size:13.5px;line-height:17px;background:var(--blue);color:#fff;text-decoration:none}
+.gl__t{position:absolute;left:0;top:0;display:block;white-space:nowrap;font-weight:700;border:0;margin:0;cursor:pointer;pointer-events:auto;padding:5px 8px;font-size:13px;line-height:16px;background:var(--blue);color:#fff;text-decoration:none}
 .gl__t:hover,.gl.is-hl .gl__t{background:#fff;color:var(--blue);outline:2px solid var(--blue)}
 .gl__ld{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
 .gl__ld line{stroke:var(--blue);stroke-width:1.3}

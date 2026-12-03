@@ -172,25 +172,35 @@ if(!zone){
   rows.forEach(r=>{ r.addEventListener('pointerenter',()=>hl(r.dataset.id,true)); r.addEventListener('pointerleave',()=>hl(r.dataset.id,false)); });
   function hl(id,on){ const i=P.findIndex(p=>p.id===id); if(i<0||!map.getSource('zones')) return; map.setFeatureState({source:'zones',id:i},{hov:on});
     L.forEach(g=>g.el.classList.toggle('is-hl',on&&g.p.id===id)); rows.forEach(r=>r.classList.toggle('is-hl',on&&r.dataset.id===id)); }
-  const SIDE={'piazza-durante':'n','cinema':'n','san-materno':'s','via-casoretto':'s','largo-gemito':'nw','viale-lombardia':'e','via-teodosio':'e','via-porpora':'s'};
-  const PRIO=['piazza-durante','cinema','san-materno','via-casoretto','largo-gemito','via-porpora','viale-lombardia','via-teodosio'];
+  // each name looks for the nearest free spot: away from other names, from the buttons and from the drawn zones, with air around it
+  const PREF={'piazza-durante':'nw','cinema':'n','san-materno':'s','via-casoretto':'n','largo-gemito':'ne','viale-lombardia':'w','via-teodosio':'e','via-porpora':'s'};
+  const PRIO=['piazza-durante','cinema','san-materno','largo-gemito','via-casoretto','via-porpora','viale-lombardia','via-teodosio'];
   const AT=Object.assign({},VIEW.anchors||{});
-  const OPP={n:'s',s:'n',e:'w',w:'e',nw:'se',ne:'sw',se:'nw',sw:'ne'};
-  const rectFor=(A,dir,w,h,g)=>{ const d=g*0.72;
-    switch(dir){ case 'n': return {x:A.x-w/2,y:A.y-g-h}; case 's': return {x:A.x-w/2,y:A.y+g}; case 'e': return {x:A.x+g,y:A.y-h/2}; case 'w': return {x:A.x-g-w,y:A.y-h/2};
-      case 'nw': return {x:A.x-d-w,y:A.y-d-h}; case 'ne': return {x:A.x+d,y:A.y-d-h}; case 'sw': return {x:A.x-d-w,y:A.y+d}; default: return {x:A.x+d,y:A.y+d}; } };
+  const DIRS=['n','ne','e','se','s','sw','w','nw'], VEC={n:[0,-1],ne:[.72,-.72],e:[1,0],se:[.72,.72],s:[0,1],sw:[-.72,.72],w:[-1,0],nw:[-.72,-.72]};
+  const rectAt=(A,dir,w,h,g)=>{ const v=VEC[dir], cx=A.x+v[0]*(g+w/2), cy=A.y+v[1]*(g+h/2); return {x:cx-w/2,y:cy-h/2,r:cx+w/2,b:cy+h/2}; };
   const nearPt=(r,p)=>({x:Math.max(r.x,Math.min(p.x,r.r)),y:Math.max(r.y,Math.min(p.y,r.b))});
-  relayout=()=>{ const c=map.getContainer(), W=c.clientWidth, H=c.clientHeight, M=6, mr=c.getBoundingClientRect(), taken=[];
-    for(const e of $$('.mbtns,.mp__seg,.mp__fs,.mp__lgb,.mp__lg:not([hidden])',el)){ const r=e.getBoundingClientRect(); if(r.width) taken.push({x:r.left-mr.left-4,y:r.top-mr.top-4,r:r.right-mr.left+4,b:r.bottom-mr.top+4}); }
-    const fits=r=>r.x>=M&&r.y>=M&&r.r<=W-M&&r.b<=H-M&&!taken.some(q=>r.x<q.r+4&&r.r>q.x-4&&r.y<q.b+3&&r.b>q.y-3);
+  const segHits=(a,b,r)=>{ for(let t=0;t<=1;t+=0.1){ const x=a.x+(b.x-a.x)*t, y=a.y+(b.y-a.y)*t; if(x>r.x&&x<r.r&&y>r.y&&y<r.b) return true; } return false; };
+  relayout=()=>{ const c=map.getContainer(), W=c.clientWidth, H=c.clientHeight, M=8, AIR=12, mr=c.getBoundingClientRect(), taken=[], leads=[];
+    for(const e of $$('.mbtns,.mp__seg,.mp__fs,.mp__lgb,.mp__lg:not([hidden])',el)){ const r=e.getBoundingClientRect(); if(r.width) taken.push({x:r.left-mr.left,y:r.top-mr.top,r:r.right-mr.left,b:r.bottom-mr.top}); }
+    // the drawn zones, as points every few pixels along their outlines
+    const zpts=[]; for(const p of P) for(const rg of p.parts){ let prev=null; for(const q of rg){ const P0=map.project(toLL(q[0],q[1]));
+      if(prev){ const n=Math.ceil(Math.hypot(P0.x-prev.x,P0.y-prev.y)/6); for(let i=1;i<=n;i++) zpts.push({x:prev.x+(P0.x-prev.x)*i/n,y:prev.y+(P0.y-prev.y)*i/n}); } prev=P0; } }
+    const clear=(r,soft)=>{ if(r.x<M||r.y<M||r.r>W-M||r.b>H-M) return false;
+      const air=soft?6:AIR; if(taken.some(q=>r.x<q.r+air&&r.r>q.x-air&&r.y<q.b+air&&r.b>q.y-air)) return false;
+      if(anchorsPx.some(a=>a.x>r.x-10&&a.x<r.r+10&&a.y>r.y-10&&a.y<r.b+10)) return false;
+      if(!soft) for(const z of zpts) if(z.x>r.x-4&&z.x<r.r+4&&z.y>r.y-4&&z.y<r.b+4) return false; return true; };
     const P2=(x,y)=>map.project(toLL(x,y));
+    const anchorsPx=L.map(g=>{ const an=AT[g.p.id]||g.p.anchor; return P2(an[0],an[1]); });
     for(const g of [...L].sort((a,b)=>PRIO.indexOf(a.p.id)-PRIO.indexOf(b.p.id))){ if(!g.w){ g.w=g.t.offsetWidth; g.h=g.t.offsetHeight; }
       const an=AT[g.p.id]||g.p.anchor, A=P2(an[0],an[1]);
       if(A.x<0||A.y<0||A.x>W||A.y>H){ g.el.classList.add('is-off'); g.A=null; continue; }
-      let r=null; const side=SIDE[g.p.id]||'n';
-      outer: for(const dir of [side,OPP[side]]) for(let gap=14;gap<=90;gap+=12){ const o=rectFor(A,dir,g.w,g.h,gap), q={x:o.x,y:o.y,r:o.x+g.w,b:o.y+g.h}; if(fits(q)){ r=q; break outer; } }
+      const pi=DIRS.indexOf(PREF[g.p.id]||'n'), cands=[];
+      DIRS.forEach((dir,i)=>{ const d=Math.min(Math.abs(i-pi),8-Math.abs(i-pi)); for(let gap=18;gap<=170;gap+=8) cands.push({dir,gap,cost:gap+d*d*14}); });
+      cands.sort((a,b)=>a.cost-b.cost);
+      let r=null; for(const soft of [false,true]){ for(const cd of cands){ const q=rectAt(A,cd.dir,g.w,g.h,cd.gap); if(!clear(q,soft)) continue; const n=nearPt(q,A);
+          if(leads.some(l=>segHits(l[0],l[1],q))||taken.some(t=>segHits(n,A,t))) continue; r=q; break; } if(r) break; }
       if(!r){ g.el.classList.add('is-off'); g.A=null; continue; }
-      taken.push(r); g.A=map.unproject([A.x,A.y]); g.el.classList.remove('is-off');
+      taken.push(r); leads.push([nearPt(r,A),A]); g.A=map.unproject([A.x,A.y]); g.el.classList.remove('is-off');
       g.el.style.transform=`translate(${A.x}px,${A.y}px)`; g.t.style.left=(r.x-A.x)+'px'; g.t.style.top=(r.y-A.y)+'px';
       const n=nearPt(r,A); g.sv.innerHTML=`<line x1="${n.x-A.x}" y1="${n.y-A.y}" x2="0" y2="0"/><circle cx="0" cy="0" r="3.5"/>`; } };
   map.on('move',()=>{ for(const g of L){ if(!g.A||g.el.classList.contains('is-off')) continue; const q=map.project(g.A); g.el.style.transform=`translate(${q.x}px,${q.y}px)`; } });
