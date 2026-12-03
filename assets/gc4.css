@@ -268,3 +268,4 @@ body.has-fs{overflow:hidden}
 .mp.is-preview .mp__go{display:inline-flex}
 .mp.is-preview .mbtns{display:none}
 .mp.is-preview .maplibregl-canvas{cursor:pointer}
+.mp.is-preview .mp__fs{display:none}
