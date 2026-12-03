@@ -288,7 +288,13 @@ if(zone){
       taken.push(got); const n=near(got,A); leads.push([n,A]);
       m.ox=got.x-A.x; m.oy=got.y-A.y; m.lx=n.x-A.x; m.ly=n.y-A.y; }
     draw(); };
-  function draw(){ let lines=''; for(const m of M){ m.d.hidden=!m.on; if(!m.on){ m.b.hidden=true; continue; } const p=map.project(m.ll);
+  // the cinema has no numbered points: its facade stands on the map, over the building
+  let ill=null;
+  if(zone.id==='cinema'){ ill=document.createElement('div'); ill.className='pm-ill';
+    ill.innerHTML=`<img src="${ROOT}img/cinema/facciata-800.webp" width="800" height="613" alt="La facciata del cinema Casoretto">`;
+    layer.appendChild(ill); ill.ll=toLL(zone.anchor[0],zone.anchor[1]-40); }
+  function draw(){ if(ill){ const q=map.project(ill.ll); ill.style.transform=`translate(${q.x}px,${q.y}px)`; }
+    let lines=''; for(const m of M){ m.d.hidden=!m.on; if(!m.on){ m.b.hidden=true; continue; } const p=map.project(m.ll);
       m.d.style.transform=`translate(${p.x}px,${p.y}px)`;
       if(m.chip){ m.b.style.transform=`translate(${p.x+m.ox}px,${p.y+m.oy}px)`; lines+=`<line x1="${p.x+m.lx}" y1="${p.y+m.ly}" x2="${p.x}" y2="${p.y}"/>`; } }
     svg.innerHTML=lines; }
