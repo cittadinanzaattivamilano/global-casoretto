@@ -255,3 +255,4 @@ body.has-fs{overflow:hidden}
   .figs{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.h2s+.items li:first-child,.h2s+.rows,.h2s+.dl li:first-child{border-top:0}
