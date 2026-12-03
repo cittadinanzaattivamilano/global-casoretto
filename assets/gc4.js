@@ -154,8 +154,11 @@ desk.addEventListener('change',applyMode); applyMode();
 /* zone outlines */
 map.on('load',()=>{
   map.addSource('zones',{type:'geojson',data:{type:'FeatureCollection',features:(zone?[zone]:drawOrder).map((p,i)=>feat(p,P.indexOf(p)))}});
-  map.addLayer({id:'zones-fill',type:'fill',source:'zones',paint:{'fill-color':'#1c44ff','fill-opacity':zone?0:['case',['boolean',['feature-state','hov'],false],0.34,0.18]}});
-  map.addLayer({id:'zones-line',type:'line',source:'zones',paint:{'line-color':'#1c44ff','line-width':1.6,'line-opacity':zone?0.8:0.9,'line-dasharray':[1,0]}});
+  // the areas are only outlined, not filled; on hover the outline gets thicker
+  map.addLayer({id:'zones-fill',type:'fill',source:'zones',paint:{'fill-color':'#1c44ff','fill-opacity':zone?0:['case',['boolean',['feature-state','hov'],false],0.08,0]}});
+  map.addLayer({id:'zones-line',type:'line',source:'zones',paint:{'line-color':'#1c44ff','line-width':zone?1.6:['case',['boolean',['feature-state','hov'],false],2.8,1.6],'line-opacity':zone?0.8:0.9,'line-dasharray':[1,0]}});
+  // on the cinema page the drawing of the facade points at the building: no outline
+  if(zone&&zone.id==='cinema') map.setLayoutProperty('zones-line','visibility','none');
   relayout(); });
 
 /* ---------- home: the eight names, placed next to their zone, never overlapping ---------- */
@@ -292,7 +295,7 @@ if(zone){
   let ill=null;
   if(zone.id==='cinema'){ ill=document.createElement('div'); ill.className='pm-ill';
     ill.innerHTML=`<img src="${ROOT}img/cinema/facciata-800.webp" width="800" height="613" alt="La facciata del cinema Casoretto">`;
-    layer.appendChild(ill); ill.ll=toLL(zone.anchor[0],zone.bb[1]); }
+    layer.appendChild(ill); const F=zone.facade||[zone.anchor[0],zone.bb[1]]; ill.ll=toLL(F[0],F[1]); }
   function draw(){ if(ill){ const q=map.project(ill.ll); ill.style.transform=`translate(${q.x}px,${q.y}px)`; }
     let lines=''; for(const m of M){ m.d.hidden=!m.on; if(!m.on){ m.b.hidden=true; continue; } const p=map.project(m.ll);
       m.d.style.transform=`translate(${p.x}px,${p.y}px)`;
