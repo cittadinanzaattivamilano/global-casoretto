@@ -155,7 +155,7 @@ desk.addEventListener('change',()=>{ if(!map.cooperativeGestures) return; if(des
 
 /* zone outlines */
 map.on('load',()=>{
-  map.addSource('zones',{type:'geojson',data:{type:'FeatureCollection',features:(zone?[zone.id==='via-casoretto'&&VIEW.casUnion?Object.assign({},zone,{parts:VIEW.casUnion}):zone]:drawOrder).map((p,i)=>feat(p,P.indexOf(p)))}});
+  map.addSource('zones',{type:'geojson',data:{type:'FeatureCollection',features:(zone?[zone]:drawOrder).map((p,i)=>feat(p,P.indexOf(p)))}});
   map.addLayer({id:'zones-fill',type:'fill',source:'zones',paint:{'fill-color':'#1c44ff','fill-opacity':zone?0:['case',['boolean',['feature-state','hov'],false],0.34,0.18]}});
   map.addLayer({id:'zones-line',type:'line',source:'zones',paint:{'line-color':'#1c44ff','line-width':1.6,'line-opacity':zone?0.8:0.9,'line-dasharray':[1,0]}});
   relayout(); });
