@@ -200,6 +200,7 @@ if(!zone){
       for(const r of p.parts) for(let k=0;k<r.length;k++){ const a=r[k], c=r[(k+1)%r.length]; if((a[i0]-v)*(c[i0]-v)<=0&&a[i0]!==c[i0]) near.push(a[i1]+(c[i1]-a[i1])*(v-a[i0])/(c[i0]-a[i0])); }
       if(!near.length) return null; const o=near.reduce((a,c)=>a+c,0)/near.length; return horiz?[v,o]:[o,v]; };
     const anchorSets=L.map(g=>{ const p=g.p, b=p.bb, long=Math.max(b[2]-b[0],b[3]-b[1])/Math.max(1,Math.min(b[2]-b[0],b[3]-b[1]))>3;
+      const fixed=(VIEW.labelAt||{})[p.id]; if(fixed) return fixed.map(a=>P2(a[0],a[1]));
       const list=[centre(p)]; if(long) for(const t of [.62,.38,.72,.28]){ const a=along(p,t); if(a) list.push(a); } return list.map(a=>P2(a[0],a[1])); });
     const anchorsPx=anchorSets.map(l=>l[0]);
     for(const g of [...L].sort((a,b)=>PRIO.indexOf(a.p.id)-PRIO.indexOf(b.p.id))){ if(!g.w){ g.w=g.t.offsetWidth; g.h=g.t.offsetHeight; }
