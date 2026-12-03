@@ -244,7 +244,9 @@ if(zone){
   const layer=document.createElement('div'); layer.className='pm-layer'; layer.innerHTML='<svg aria-hidden="true"></svg>'; map.getCanvasContainer().appendChild(layer);
   const svg=layer.firstElementChild, street=/^(via|viale)-/.test(zone.id);
   const zb=zone.bb, flat=(zb[2]-zb[0])>=(zb[3]-zb[1]);
-  const M=[]; zone.items.forEach((it,k)=>(it.pts||[]).forEach((pt,j)=>{
+  // in the data each point is [label x, label y, [exact spots]]: the dot goes on the exact spot, or on the point itself when it has none
+  const spots=it=>(it.pts||[]).flatMap(pt=>{ const tg=(pt[2]||[]).filter(t=>Math.hypot(t[0]-pt[0],t[1]-pt[1])>2); return tg.length?tg:[[pt[0],pt[1]]]; });
+  const M=[]; zone.items.forEach((it,k)=>spots(it).forEach((pt,j)=>{
     const d=document.createElement('button'); d.type='button'; d.className='pmd'; d.tabIndex=-1; d.setAttribute('aria-hidden','true');
     const b=document.createElement('button'); b.type='button'; b.className='pm'; b.dataset.k=k; b.setAttribute('aria-label',`${k+1}. ${it.title}`);
     b.innerHTML=`<span class="pm__n">${k+1}</span><span class="pm__t">${esc(it.title)}</span>`;
