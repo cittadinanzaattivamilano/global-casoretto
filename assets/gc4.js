@@ -114,7 +114,7 @@ if(zone&&!desk.matches){ const w=zone.bb[2]-zone.bb[0], h=zone.bb[3]-zone.bb[1];
 const minBox=(b,m)=>{ const cx=(b[0]+b[2])/2, cy=(b[1]+b[3])/2, w=Math.max(b[2]-b[0],m)/2, h=Math.max(b[3]-b[1],m)/2; return [cx-w,cy-h,cx+w,cy+h]; };
 const fitB=zone?grow(minBox(zone.bb,240),0.06,10):(D.home||[300,-190,2330,1110]);
 // room to move: as wide as the zone's longest side in every direction, so a long street is never forced to zoom in
-const maxB=zone?(()=>{ const b=zone.bb, side=Math.max(b[2]-b[0],b[3]-b[1],400), cx=(b[0]+b[2])/2, cy=(b[1]+b[3])/2; return [Math.max(X0,cx-side),Math.max(Y0,cy-side),Math.min(X1,cx+side),Math.min(Y1,cy+side)]; })():grow([X0,Y0,X1,Y1],0.02);
+const maxB=zone?(()=>{ const b=zone.bb, side=Math.max(b[2]-b[0],b[3]-b[1],400), cx=(b[0]+b[2])/2, cy=(b[1]+b[3])/2; return [Math.max(X0,cx-side),Math.max(Y0,cy-side),Math.min(X1,cx+side),Math.min(Y1,cy+side)]; })():[X0,Y0,X1,Y1];
 const style={version:8,sources:{
     oggi:{type:'raster',tiles:['gcz://oggi/{z}/{x}/{y}'],tileSize:TS,minzoom:K,maxzoom:K+6},
     domani:{type:'raster',tiles:['gcz://domani/{z}/{x}/{y}'],tileSize:TS,minzoom:K,maxzoom:K+6}},
@@ -215,16 +215,18 @@ if(!zone){
       const pref=PREF[g.p.id]||'n', main=pref.includes('n')?'n':pref.includes('s')?'s':pref;
       const order={n:['n','s','e','w'],s:['s','n','e','w'],e:['e','w','n','s'],w:['w','e','n','s']}[main];
       const W2=W, H2=H; let r=null, A=null;
-      search: for(const soft of [false,true]) for(const A0 of anchorSets[L.indexOf(g)]){
-        if(A0.x<0||A0.y<0||A0.x>W2||A0.y>H2) continue;
+      // every candidate anchor is tried and the shortest line wins, so a long street does not end up with a long leader
+      search: for(const soft of [false,true]){ let best=null; anchorSets[L.indexOf(g)].forEach((A0,ai)=>{
+        if(A0.x<0||A0.y<0||A0.x>W2||A0.y>H2) return;
         const cands=[]; order.forEach((dir,di)=>{ for(let gap=14;gap<=220;gap+=6){
           if(dir==='n'||dir==='s'){ let x=A0.x-g.w/2; const y=dir==='n'?A0.y-gap-g.h:A0.y+gap;
             if(soft){ const cx=Math.min(Math.max(x,8),W2-8-g.w); if(Math.abs(cx-x)<=g.w*0.3) x=cx; }
-            cands.push({q:{x,y,r:x+g.w,b:y+g.h},cost:gap+di*60}); }
-          else { const y=A0.y-g.h/2, x=dir==='e'?A0.x+gap:A0.x-gap-g.w; cands.push({q:{x,y,r:x+g.w,b:y+g.h},cost:gap+di*60}); } } });
+            cands.push({q:{x,y,r:x+g.w,b:y+g.h},cost:gap+di*60+ai*6}); }
+          else { const y=A0.y-g.h/2, x=dir==='e'?A0.x+gap:A0.x-gap-g.w; cands.push({q:{x,y,r:x+g.w,b:y+g.h},cost:gap+di*60+ai*6}); } } });
         cands.sort((a,b)=>a.cost-b.cost);
-        for(const cd of cands){ const q=cd.q; if(!clear(q,soft)) continue; const n=nearPt(q,A0);
-          if(leads.some(l=>segHits(l[0],l[1],q))||taken.some(t=>segHits(n,A0,t))) continue; if(!soft&&crossesOther(n,A0,g.p.id)) continue; r=q; A=A0; break search; } }
+        for(const cd of cands){ if(best&&cd.cost>=best.cost) break; const q=cd.q; if(!clear(q,soft)) continue; const n=nearPt(q,A0);
+          if(leads.some(l=>segHits(l[0],l[1],q))||taken.some(t=>segHits(n,A0,t))) continue; if(!soft&&crossesOther(n,A0,g.p.id)) continue; best={q,A0,cost:cd.cost}; break; } });
+        if(best){ r=best.q; A=best.A0; break search; } }
       if(!r){ g.el.classList.add('is-off'); g.A=null; continue; }
       taken.push(r); leads.push([nearPt(r,A),A]); g.A=map.unproject([A.x,A.y]); g.el.classList.remove('is-off');
       g.el.style.transform=`translate(${A.x}px,${A.y}px)`; g.t.style.left=(r.x-A.x)+'px'; g.t.style.top=(r.y-A.y)+'px';
