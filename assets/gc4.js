@@ -150,6 +150,14 @@ function applyMode(){ const d=desk.matches; map.dragPan.enable();
   map.touchZoomRotate.enable(); map.touchZoomRotate.disableRotation(); map.doubleClickZoom.enable(); map.keyboard.disableRotation();
   el.classList.toggle('is-touch',!d); }
 desk.addEventListener('change',applyMode); applyMode();
+// on the phone, once the map has reached its top or bottom edge, a vertical swipe goes on scrolling the page
+{ let ty=null; const box=map.getCanvasContainer();
+  const atEdge=dy=>{ const b=map.getBounds(), m=map.getMaxBounds(); if(!m) return true; const e=(b.getNorth()-b.getSouth())*0.004;
+    return dy<0 ? b.getSouth()<=m.getSouth()+e : b.getNorth()>=m.getNorth()-e; };
+  box.addEventListener('touchstart',e=>{ ty=(e.touches.length===1&&!desk.matches)?e.touches[0].clientY:null; },{passive:true});
+  box.addEventListener('touchmove',e=>{ if(ty===null||e.touches.length!==1){ ty=null; return; } const y=e.touches[0].clientY, dy=y-ty; ty=y;
+    if(dy&&atEdge(dy)) window.scrollBy(0,-dy); },{passive:true});
+  box.addEventListener('touchend',()=>{ ty=null; },{passive:true}); }
 
 /* zone outlines */
 map.on('load',()=>{
