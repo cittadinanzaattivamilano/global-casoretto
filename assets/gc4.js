@@ -239,12 +239,15 @@ if(zone){
     b.type='button'; b.className='pm'; b.textContent=k+1; b.dataset.k=k; b.setAttribute('aria-label',`${k+1}. ${it.title}`); layer.appendChild(b);
     b.addEventListener('click',e=>{ e.stopPropagation(); pick(k,'map'); });
     M.push({k,ll:toLL(T[0],T[1]),b,dx:0,dy:0,on:true}); }));
-  const SEP=31;
+  const SEP=27; let selK=null;
   relayout=()=>{ const c=map.getContainer(), W=c.clientWidth, H=c.clientHeight;
     const S=M.map(m=>{ const p=map.project(m.ll); return {m,ax:p.x,ay:p.y,x:p.x+m.dx,y:p.y+m.dy}; });
     S.forEach(s=>{ s.m.on=s.ax>-20&&s.ay>-20&&s.ax<W+20&&s.ay<H+20; });
-    // one number per point: the same item twice close together shows once
-    const vis=[]; for(const s of S){ if(!s.m.on) continue; if(vis.some(v=>v.m.k===s.m.k&&Math.hypot(v.ax-s.ax,v.ay-s.ay)<60)){ s.m.on=false; continue; } vis.push(s); }
+    // seen whole, each point of the project has one number; zooming in, the repeated ones (stops, crossings…) appear too
+    const detail=map.getZoom()>=fitZ+1.2, cx=W/2, cy=H/2, vis=[];
+    if(!detail){ const best={}; for(const s of S){ if(!s.m.on) continue; const d=Math.hypot(s.ax-cx,s.ay-cy); if(!best[s.m.k]||d<best[s.m.k].d) best[s.m.k]={s,d}; }
+      for(const s of S){ if(!s.m.on) continue; if(best[s.m.k].s!==s&&String(s.m.k)!==selK){ s.m.on=false; continue; } vis.push(s); } }
+    else for(const s of S){ if(!s.m.on) continue; if(vis.some(v=>v.m.k===s.m.k&&Math.hypot(v.ax-s.ax,v.ay-s.ay)<60)){ s.m.on=false; continue; } vis.push(s); }
     vis.forEach(s=>{ s.x=s.ax; s.y=s.ay; });
     for(let it=0;it<80;it++){ let moved=false;
       for(let i=0;i<vis.length;i++) for(let j=i+1;j<vis.length;j++){ const a=vis[i], b=vis[j]; let dx=b.x-a.x, dy=b.y-a.y, d=Math.hypot(dx,dy); if(d>=SEP) continue;
@@ -258,7 +261,7 @@ if(zone){
     svg.innerHTML=lines; }
   map.on('move',draw);
   let t=0; map.on('moveend',()=>{ clearTimeout(t); t=setTimeout(()=>requestAnimationFrame(relayout),40); }); map.on('resize',()=>relayout());
-  pickOnMap=(k,from)=>{ if(el.dataset.s!=='domani') setS('domani'); M.forEach(m=>m.b.classList.toggle('is-on',String(m.k)===k));
+  pickOnMap=(k,from)=>{ if(el.dataset.s!=='domani') setS('domani'); selK=k; relayout(); M.forEach(m=>m.b.classList.toggle('is-on',String(m.k)===k));
     if(from==='list'){ const ms=M.filter(m=>String(m.k)===k); if(!ms.length) return; const c=map.getContainer(), W=c.clientWidth, H=c.clientHeight;
       const inView=ms.some(m=>{ const p=map.project(m.ll); return p.x>40&&p.y>60&&p.x<W-60&&p.y<H-60; });
       if(!inView) map.easeTo({center:ms[0].ll,duration:reduce?0:500}); } };
