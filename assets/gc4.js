@@ -174,7 +174,7 @@ if(!zone){
   const layer=document.createElement('div'); layer.className='gl-layer'; map.getCanvasContainer().appendChild(layer);
   let dragT=0; map.on('dragstart',()=>{ dragT=Date.now(); });
   const L=P.map(p=>{ const g=document.createElement('div'); g.className='gl is-off';
-    g.innerHTML=`<svg class="gl__ld" width="1" height="1" aria-hidden="true"></svg><a class="gl__t" href="${p.id}/">${esc(p.name)}</a>`;
+    g.innerHTML=`<svg class="gl__ld" width="1" height="1" aria-hidden="true"></svg><a class="gl__t" href="${p.id}/">${p.id==='via-casoretto'?'Via <br class="gl__br">Casoretto':esc(p.name)}</a>`;
     layer.appendChild(g); const t=g.lastElementChild; t.addEventListener('click',e=>{ if(Date.now()-dragT<250) e.preventDefault(); });
     t.addEventListener('pointerenter',()=>hl(p.id,true)); t.addEventListener('pointerleave',()=>hl(p.id,false));
     return {p,el:g,t,sv:g.firstElementChild,pos:-1,w:0,h:0,A:null}; });
@@ -184,7 +184,7 @@ if(!zone){
     L.forEach(g=>g.el.classList.toggle('is-hl',on&&g.p.id===id)); rows.forEach(r=>r.classList.toggle('is-hl',on&&r.dataset.id===id)); }
   // each name looks for the nearest free spot: away from other names, from the buttons and from the drawn zones, with air around it
   const PREF={'piazza-durante':'nw','cinema':'n','san-materno':'s','via-casoretto':'n','largo-gemito':'ne','viale-lombardia':'w','via-teodosio':'e','via-porpora':'s'};
-  const PRIO=['piazza-durante','cinema','san-materno','via-casoretto','largo-gemito','via-porpora','viale-lombardia','via-teodosio'];
+  const PRIO=['piazza-durante','san-materno','via-casoretto','cinema','largo-gemito','via-porpora','viale-lombardia','via-teodosio'];
   const AT=Object.assign({},VIEW.anchors||{});
   const DIRS=['n','ne','e','se','s','sw','w','nw'], VEC={n:[0,-1],ne:[.72,-.72],e:[1,0],se:[.72,.72],s:[0,1],sw:[-.72,.72],w:[-1,0],nw:[-.72,-.72]};
   const rectAt=(A,dir,w,h,g)=>{ const v=VEC[dir], cx=A.x+v[0]*(g+w/2), cy=A.y+v[1]*(g+h/2); return {x:cx-w/2,y:cy-h/2,r:cx+w/2,b:cy+h/2}; };
