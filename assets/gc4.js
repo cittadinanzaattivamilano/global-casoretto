@@ -92,7 +92,7 @@ async function oggiTile(z,x,y,signal){
   if(has('oggi',z,x,y)){ const r=await fetch(`${ROOT}tiles/oggi/${z}/${x}/${y}.webp`,{signal}); if(r.ok) return await r.arrayBuffer(); }
   if(typeof OffscreenCanvas==='undefined') return SOLID.slice(0);
   const b=await bitmap(z,x,y,signal); if(!b) return SOLID.slice(0);
-  const cv=new OffscreenCanvas(256,256); cv.getContext('2d').drawImage(b,0,0,256,256); return await (await cv.convertToBlob({type:'image/png'})).arrayBuffer(); }
+  const cv=new OffscreenCanvas(256,256); cv.getContext('2d').drawImage(b,0,0,256,256); return await (await cv.convertToBlob({type:'image/jpeg',quality:0.92})).arrayBuffer(); }
 ML.addProtocol('gcz',async(params,ab)=>{ const m=params.url.match(/^gcz:\/\/(\w+)\/(\d+)\/(\d+)\/(\d+)/); if(!m) return {data:SOLID.slice(0)};
   const s=m[1], z=+m[2]-K, n=2**z, x=+m[3]-OX*n, y=+m[4]-OY*n, signal=ab&&ab.signal; if(z<0||x<0||y<0||z>6||x>=n*2||y>=n*2) return {data:SOLID.slice(0)};
   try{ if(s==='domani'&&has('domani',z,x,y)){ const r=await fetch(`${ROOT}tiles/domani/${z}/${x}/${y}.webp`,{signal}); if(r.ok) return {data:await r.arrayBuffer()}; }
@@ -125,7 +125,7 @@ const map=new ML.Map({container:$('.mp__map',el),style,bounds:LLB(fitB),fitBound
   renderWorldCopies:false,attributionControl:false,dragRotate:false,pitchWithRotate:false,touchPitch:false,boxZoom:false,fadeDuration:100,locale:LOCALE,cooperativeGestures:!desk.matches});
 map.touchZoomRotate.disableRotation(); map.keyboard.disableRotation();
 const fitZ=map.getZoom(); map.setMinZoom(fitZ-0.6);
-el.classList.add('is-live'); el.dataset.s='domani';
+el.dataset.s='domani'; el.classList.add('is-booting'); map.once('idle',()=>{ el.classList.add('is-live'); el.classList.remove('is-booting'); }); setTimeout(()=>el.classList.add('is-live'),6000);
 
 /* controls */
 const I={plus:'<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
@@ -184,7 +184,9 @@ if(!zone){
     for(const e of $$('.mbtns,.mp__seg,.mp__fs,.mp__lgb,.mp__lg:not([hidden])',el)){ const r=e.getBoundingClientRect(); if(r.width) taken.push({x:r.left-mr.left,y:r.top-mr.top,r:r.right-mr.left,b:r.bottom-mr.top}); }
     // the drawn zones, as points every few pixels along their outlines
     const zpts=[]; for(const p of P) for(const rg of p.parts){ let prev=null; for(const q of rg){ const P0=map.project(toLL(q[0],q[1]));
-      if(prev){ const n=Math.ceil(Math.hypot(P0.x-prev.x,P0.y-prev.y)/6); for(let i=1;i<=n;i++) zpts.push({x:prev.x+(P0.x-prev.x)*i/n,y:prev.y+(P0.y-prev.y)*i/n}); } prev=P0; } }
+      if(prev){ const n=Math.ceil(Math.hypot(P0.x-prev.x,P0.y-prev.y)/6); for(let i=1;i<=n;i++) zpts.push({x:prev.x+(P0.x-prev.x)*i/n,y:prev.y+(P0.y-prev.y)*i/n,id:p.id}); } prev=P0; } }
+    const KIN={'san-materno':'via-casoretto','via-casoretto':'san-materno'};
+    const crossesOther=(a,b,id)=>{ const L2=Math.hypot(b.x-a.x,b.y-a.y), n=Math.max(2,Math.ceil(L2/4)); for(let i=1;i<n;i++){ if(L2*(1-i/n)<12) continue; const x=a.x+(b.x-a.x)*i/n, y=a.y+(b.y-a.y)*i/n; for(const z of zpts) if(z.id!==id&&z.id!==KIN[id]&&Math.abs(z.x-x)<3.5&&Math.abs(z.y-y)<3.5) return true; } return false; };
     const clear=(r,soft)=>{ if(r.x<M||r.y<M||r.r>W-M||r.b>H-M) return false;
       const air=soft?6:AIR; if(taken.some(q=>r.x<q.r+air&&r.r>q.x-air&&r.y<q.b+air&&r.b>q.y-air)) return false;
       if(anchorsPx.some(a=>a.x>r.x-10&&a.x<r.r+10&&a.y>r.y-10&&a.y<r.b+10)) return false;
@@ -198,7 +200,7 @@ if(!zone){
       DIRS.forEach((dir,i)=>{ const d=Math.min(Math.abs(i-pi),8-Math.abs(i-pi)); for(let gap=18;gap<=170;gap+=8) cands.push({dir,gap,cost:gap+d*d*14}); });
       cands.sort((a,b)=>a.cost-b.cost);
       let r=null; for(const soft of [false,true]){ for(const cd of cands){ const q=rectAt(A,cd.dir,g.w,g.h,cd.gap); if(!clear(q,soft)) continue; const n=nearPt(q,A);
-          if(leads.some(l=>segHits(l[0],l[1],q))||taken.some(t=>segHits(n,A,t))) continue; r=q; break; } if(r) break; }
+          if(leads.some(l=>segHits(l[0],l[1],q))||taken.some(t=>segHits(n,A,t))) continue; if(!soft&&crossesOther(n,A,g.p.id)) continue; r=q; break; } if(r) break; }
       if(!r){ g.el.classList.add('is-off'); g.A=null; continue; }
       taken.push(r); leads.push([nearPt(r,A),A]); g.A=map.unproject([A.x,A.y]); g.el.classList.remove('is-off');
       g.el.style.transform=`translate(${A.x}px,${A.y}px)`; g.t.style.left=(r.x-A.x)+'px'; g.t.style.top=(r.y-A.y)+'px';
