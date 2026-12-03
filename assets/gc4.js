@@ -67,7 +67,7 @@ items.forEach(li=>{ if(li.dataset.loc!==undefined) li.addEventListener('click',e
 /* ================= the map ================= */
 const el=$('.mp');
 function boot(){ if(!el||!window.maplibregl||!window.GC_DATA) return;
-const ML=window.maplibregl, D=window.GC_DATA, VIEW=window.GC_VIEW||{}, ROOT=el.dataset.root||'';
+const ML=window.maplibregl, D=window.GC_DATA, VIEW=window.GC_VIEW||{}, ROOT=el.dataset.root||'', TQ=el.dataset.tv?'?v='+el.dataset.tv:'';
 const [X0,Y0,X1,Y1]=D.extent, K=12, OX=2048, OY=2048, Q=2**K;
 const toLL=(x,y)=>new ML.MercatorCoordinate((OX+(x-X0)/2048)/Q,(OY+(y-Y0)/2048)/Q).toLngLat();
 const toU=ll=>{ const m=ML.MercatorCoordinate.fromLngLat(ll); return [X0+(m.x*Q-OX)*2048,Y0+(m.y*Q-OY)*2048]; };
@@ -83,19 +83,19 @@ const inExt=(z,x,y)=>{ const u=32*2**(6-z); return x>=0&&y>=0&&x<Math.ceil((X1-X
 const has=(f,z,x,y)=>{ if(!inExt(z,x,y)) return false; if(f==='oggi'&&z<=5) return true; const s=idx[f][z]; return !!(s&&s.has(x+'_'+y)); };
 const bmp=new Map();
 async function bitmap(z,x,y,signal){ const k=z+'/'+x+'/'+y; if(bmp.has(k)) return bmp.get(k);
-  const pr=(async()=>{ if(has('oggi',z,x,y)){ const r=await fetch(`${ROOT}tiles/oggi/${z}/${x}/${y}.webp`,{signal}); if(!r.ok) return null; return await createImageBitmap(await r.blob()); }
+  const pr=(async()=>{ if(has('oggi',z,x,y)){ const r=await fetch(`${ROOT}tiles/oggi/${z}/${x}/${y}.webp${TQ}`,{signal}); if(!r.ok) return null; return await createImageBitmap(await r.blob()); }
     if(z<=0) return null; const par=await bitmap(z-1,x>>1,y>>1,signal); if(!par) return null;
     const h=par.width/2, cv=new OffscreenCanvas(256,256), c=cv.getContext('2d'); c.drawImage(par,(x&1)*h,(y&1)*h,h,h,0,0,256,256); return cv.transferToImageBitmap(); })();
   bmp.set(k,pr); if(bmp.size>400) bmp.delete(bmp.keys().next().value); pr.catch(()=>bmp.delete(k)); return pr; }
 async function oggiTile(z,x,y,signal){
-  if(z<=5){ if(!inExt(z,x,y)) return SOLID.slice(0); const r=await fetch(`${ROOT}tiles/oggi/${z}/${x}/${y}.webp`,{signal}); return r.ok?await r.arrayBuffer():SOLID.slice(0); }
-  if(has('oggi',z,x,y)){ const r=await fetch(`${ROOT}tiles/oggi/${z}/${x}/${y}.webp`,{signal}); if(r.ok) return await r.arrayBuffer(); }
+  if(z<=5){ if(!inExt(z,x,y)) return SOLID.slice(0); const r=await fetch(`${ROOT}tiles/oggi/${z}/${x}/${y}.webp${TQ}`,{signal}); return r.ok?await r.arrayBuffer():SOLID.slice(0); }
+  if(has('oggi',z,x,y)){ const r=await fetch(`${ROOT}tiles/oggi/${z}/${x}/${y}.webp${TQ}`,{signal}); if(r.ok) return await r.arrayBuffer(); }
   if(typeof OffscreenCanvas==='undefined') return SOLID.slice(0);
   const b=await bitmap(z,x,y,signal); if(!b) return SOLID.slice(0);
   const cv=new OffscreenCanvas(256,256); cv.getContext('2d').drawImage(b,0,0,256,256); return await (await cv.convertToBlob({type:'image/jpeg',quality:0.92})).arrayBuffer(); }
 ML.addProtocol('gcz',async(params,ab)=>{ const m=params.url.match(/^gcz:\/\/(\w+)\/(\d+)\/(\d+)\/(\d+)/); if(!m) return {data:SOLID.slice(0)};
   const s=m[1], z=+m[2]-K, n=2**z, x=+m[3]-OX*n, y=+m[4]-OY*n, signal=ab&&ab.signal; if(z<0||x<0||y<0||z>6||x>=n*2||y>=n*2) return {data:SOLID.slice(0)};
-  try{ if(s==='domani'&&has('domani',z,x,y)){ const r=await fetch(`${ROOT}tiles/domani/${z}/${x}/${y}.webp`,{signal}); if(r.ok) return {data:await r.arrayBuffer()}; }
+  try{ if(s==='domani'&&has('domani',z,x,y)){ const r=await fetch(`${ROOT}tiles/domani/${z}/${x}/${y}.webp${TQ}`,{signal}); if(r.ok) return {data:await r.arrayBuffer()}; }
     return {data:await oggiTile(z,x,y,signal)}; }
   catch(e){ if(e&&e.name==='AbortError') throw e; return {data:SOLID.slice(0)}; } });
 
