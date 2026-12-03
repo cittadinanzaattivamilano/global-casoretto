@@ -2,63 +2,179 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<base href="../">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Global Casoretto · Un piano per il quartiere Casoretto, Milano</title>
+<meta name="description" content="Otto interventi, un disegno unico per il quartiere Casoretto a Milano: piazze al posto dell'asfalto, strade a 20 e 30 km/h con le ciclabili, circa 400 alberi nuovi.">
 <meta name="robots" content="noindex">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
-<title>Global Casoretto · come potrebbe cambiare il quartiere</title>
-<meta name="description" content="Come potrebbe cambiare il Casoretto, a Milano: otto idee tra piazze senza auto, strade più sicure e più alberi. Una mappa da esplorare, oggi e domani.">
+<link rel="canonical" href="https://www.camimilano.it/global-casoretto/prova/">
 <meta name="theme-color" content="#ffffff">
-<meta property="og:type" content="website"><meta property="og:title" content="Global Casoretto"><meta property="og:description" content="Come potrebbe cambiare il Casoretto, a Milano: otto idee tra piazze senza auto, strade più sicure e più alberi. Una mappa da esplorare, oggi e domani."><meta property="og:image" content="https://cittadinanzaattivamilano.github.io/global-casoretto/assets/og.png"><meta property="og:locale" content="it_IT">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Global Casoretto"><meta property="og:title" content="Global Casoretto · Un piano per il Casoretto"><meta property="og:description" content="Otto interventi, un disegno unico per il quartiere Casoretto a Milano: piazze al posto dell'asfalto, strade a 20 e 30 km/h con le ciclabili, circa 400 alberi nuovi."><meta property="og:url" content="https://www.camimilano.it/global-casoretto/prova/"><meta property="og:image" content="https://www.camimilano.it/global-casoretto/img/og/home.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="it_IT">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2232%22 fill=%22%231c44ff%22/%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2211%22 fill=%22white%22/%3E%3C/svg%3E">
-<link rel="preload" href="assets/fonts/Cami01-Text-Regular.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/Cami01-Text-Bold.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/Cami01-Banner.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/Cami02-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/vendor/maplibre-gl.css?v=1">
-<link rel="stylesheet" href="assets/gc.css?v=1796243000">
-<link rel="stylesheet" href="assets/gc2.css?v=1">
-
+<link rel="preload" href="../assets/fonts/Cami01-Text-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/Cami01-Banner.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/gc3.css?v=mx7d85lz">
+<script data-goatcounter="https://globalcasoretto.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
-<body class="g2" data-view="index" data-state="domani">
-<header class="g2-top">
-<a class="brand" href="prova/" aria-label="Global Casoretto, torna all'inizio"><span class="wm-g">Global</span> <span class="wm-c">Casoretto</span></a>
-<button class="rbtn menu-btn" type="button" aria-label="Menu: tutti i luoghi, tavole da scaricare, informazioni"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5h14M3 10h14M3 14.5h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
-</header>
+<body class="pg-home">
+<header class="top"><div class="wrap top__in"><a class="brand" href="./" aria-label="Global Casoretto, pagina iniziale"><span class="wm-g">Global</span> <span class="wm-c">Casoretto</span></a>
+<nav class="top__nav" aria-label="Sezioni"><a href="#piano">Il piano</a><a href="#interventi">Gli interventi</a><a href="#materiali">Materiali</a><a href="#chi">Chi siamo</a></nav></div></header>
 <main>
-<section class="v-index" id="v-index" aria-label="Gli interventi">
-<div class="ix-map"><div id="map-ix" class="g2-map" role="application" aria-label="Mappa del Casoretto: tocca una zona per aprirla"></div></div>
-<div class="ix-body" id="ix-body"></div>
-</section>
-<article class="v-page" id="v-page" hidden></article>
-</main>
-<template id="lg-tpl"><div class="lg"><ul>
-<li><i style="background:#bdf2f4"></i>Verde e aiuole</li>
-<li><i class="c" style="background:rgba(28,68,255,.28);border:1px solid rgba(28,68,255,.5)"></i>Albero nuovo</li>
-<li><i class="c" style="background:rgba(28,68,255,.06);border:1px solid rgba(28,68,255,.35)"></i>Albero esistente</li>
-<li><i style="background:#c9d3ff"></i>Ciclabile</li>
-<li><i style="background:#fff;border:1px solid rgba(28,68,255,.5)"></i>Area pedonale</li>
-<li><i style="background:#fff;border:1px dashed rgba(28,68,255,.6)"></i>Incrocio rialzato</li>
-<li><i style="background:#f1f4ff;border:1px dotted #1c44ff"></i>Corsia lenta, 10 km/h</li>
-<li><i class="c" style="background:#1c44ff;transform:scale(.6)"></i>Tavolino con ombrellone</li>
-<li><i style="background:#cdd6ff"></i>Edifici</li>
-</ul></div></template>
-<p class="toast g2-toast" role="status"></p>
-<dialog class="menu" id="menu" aria-label="Menu">
-<div class="menu__in">
-<div class="menu__top"><span class="brand" style="border:0;padding:0"><span class="wm-g">Global</span> <span class="wm-c">Casoretto</span></span><button class="rbtn menu__close" type="button" aria-label="Chiudi il menu"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
-<h2>I luoghi</h2>
-<div id="menu-list"></div>
-<h2>Scarica le tavole</h2>
-<p>Le tavole tecniche complete, da stampare, condividere o portare in assemblea.</p>
-<div class="menu__all"><a class="btn" href="tavole/global-casoretto-tavole.pdf" download><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10M5.5 9l4.5 4.5L14.5 9M4 17h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Tutte in PDF <small>7,2 MB</small></a><a class="btn btn--ghost" href="tavole/global-casoretto-tavole-png.zip" download><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10M5.5 9l4.5 4.5L14.5 9M4 17h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Tutte in PNG <small>ZIP · 16,6 MB</small></a></div>
-<ul class="dl"><li><span class="badge">0</span><span class="n">Panoramica degli interventi</span><span class="b"><a class="chipl" href="tavole/00-global-casoretto-panoramica.pdf" download aria-label="Panoramica degli interventi, PDF, 0,3 MB">PDF</a><a class="chipl" href="tavole/00-global-casoretto-panoramica.png" download aria-label="Panoramica degli interventi, PNG, 2,7 MB">PNG</a></span></li><li><span class="badge">1</span><span class="n">Piazza Durante</span><span class="b"><a class="chipl" href="tavole/01-piazza-durante.pdf" download aria-label="Piazza Durante, PDF, 0,4 MB">PDF</a><a class="chipl" href="tavole/01-piazza-durante.png" download aria-label="Piazza Durante, PNG, 1,9 MB">PNG</a></span></li><li><span class="badge">1b</span><span class="n">Affaccio su piazza Durante</span><span class="b"><a class="chipl" href="tavole/01b-affaccio-piazza-durante.pdf" download aria-label="Affaccio su piazza Durante, PDF, 0,2 MB">PDF</a><a class="chipl" href="tavole/01b-affaccio-piazza-durante.png" download aria-label="Affaccio su piazza Durante, PNG, 1,2 MB">PNG</a></span></li><li><span class="badge">2</span><span class="n">La passeggiata di via Casoretto</span><span class="b"><a class="chipl" href="tavole/02-via-casoretto.pdf" download aria-label="La passeggiata di via Casoretto, PDF, 0,6 MB">PDF</a><a class="chipl" href="tavole/02-via-casoretto.png" download aria-label="La passeggiata di via Casoretto, PNG, 1,8 MB">PNG</a></span></li><li><span class="badge">3</span><span class="n">Piazza San Materno</span><span class="b"><a class="chipl" href="tavole/03-san-materno.pdf" download aria-label="Piazza San Materno, PDF, 2,2 MB">PDF</a><a class="chipl" href="tavole/03-san-materno.png" download aria-label="Piazza San Materno, PNG, 2,3 MB">PNG</a></span></li><li><span class="badge">4</span><span class="n">Cinema del Casoretto</span><span class="b"><a class="chipl" href="tavole/05-cinema.pdf" download aria-label="Cinema del Casoretto, PDF, 0,3 MB">PDF</a><a class="chipl" href="tavole/05-cinema.png" download aria-label="Cinema del Casoretto, PNG, 1,1 MB">PNG</a></span></li><li><span class="badge">5</span><span class="n">Viale Lombardia</span><span class="b"><a class="chipl" href="tavole/06-viale-lombardia.pdf" download aria-label="Viale Lombardia, PDF, 0,8 MB">PDF</a><a class="chipl" href="tavole/06-viale-lombardia.png" download aria-label="Viale Lombardia, PNG, 1,5 MB">PNG</a></span></li><li><span class="badge">6</span><span class="n">Via Teodosio</span><span class="b"><a class="chipl" href="tavole/07-via-teodosio.pdf" download aria-label="Via Teodosio, PDF, 1,2 MB">PDF</a><a class="chipl" href="tavole/07-via-teodosio.png" download aria-label="Via Teodosio, PNG, 1,9 MB">PNG</a></span></li><li><span class="badge">7</span><span class="n">Via Porpora</span><span class="b"><a class="chipl" href="tavole/08-via-porpora.pdf" download aria-label="Via Porpora, PDF, 1,0 MB">PDF</a><a class="chipl" href="tavole/08-via-porpora.png" download aria-label="Via Porpora, PNG, 1,8 MB">PNG</a></span></li><li><span class="badge">8</span><span class="n">Largo Gemito</span><span class="b"><a class="chipl" href="tavole/09-largo-gemito.pdf" download aria-label="Largo Gemito, PDF, 0,4 MB">PDF</a><a class="chipl" href="tavole/09-largo-gemito.png" download aria-label="Largo Gemito, PNG, 1,2 MB">PNG</a></span></li></ul>
-<h2>Informazioni</h2>
-<p><strong>Global Casoretto</strong> è una visione per il quartiere Casoretto, Municipio 3, Milano. Sono idee di concept: misure e numeri sono indicativi.</p>
-<p>“Oggi” mostra lo stato attuale secondo il rilievo del Comune di Milano (Database Topografico 2020, CC BY 4.0) e il censimento degli alberi (open data, marzo 2025). Fermate e linee: ATM, open data del Comune di Milano. Ferrovia: © OpenStreetMap contributors. Via Porpora riprende la proposta «Via Porpora si Cura» di Città delle Persone e del comitato Verde Porpora. Piazza San Materno riprende il progetto di urbanistica tattica di Auge architetti, Città delle Persone e Maledette Biciclette Milanesi, concordato con AMAT (2024), e l'idea di un unico ambito intorno alla chiesa dal libro «Milano spazio pubblico» (Quinzii Terna Architecture, LetteraVentidue).</p>
-<p><a href="https://github.com/cittadinanzaattivamilano/global-casoretto">Codice e file su GitHub</a></p>
+<section class="hero" id="piano" aria-labelledby="h-piano"><div class="wrap hero__in">
+<div class="hero__t">
+<p class="kick">Proposta di concept · Quartiere Casoretto, Milano · Municipio 3</p>
+<h1 id="h-piano">Un piano per il Casoretto</h1>
 </div>
-</dialog>
-<dialog class="zoom" id="zoom" aria-label="Immagine a schermo intero"><button class="rbtn zoom__x" type="button" aria-label="Chiudi"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><div class="zoom__vp"><img alt=""></div></dialog>
-<script src="assets/vendor/maplibre-gl.js?v=1"></script>
-<script src="assets/data.js?v=1796243000"></script>
-<script src="assets/gc2.js?v=1"></script>
+<div class="hero__m"><div class="sys" role="group" aria-label="Mostra sulla mappa"><button type="button" class="sys__b" data-sys="" aria-pressed="true">Tutto il piano</button><button type="button" class="sys__b" data-sys="piazze" aria-pressed="false">Piazze e giardini</button><button type="button" class="sys__b" data-sys="strade" aria-pressed="false">Strade sicure e ciclabili</button><button type="button" class="sys__b" data-sys="comunita" aria-pressed="false">Un luogo per la comunità</button></div><div class="sys__d"><p data-sys="">Otto interventi pensati insieme: piazze, strade e luoghi che si tengono l'uno con l'altro. Tocca un numero per aprire l'intervento.</p><p data-sys="piazze" hidden>Tre spazi oggi occupati da asfalto e auto diventano piazze e giardini, uniti dalla passeggiata di via Casoretto.</p><p data-sys="strade" hidden>Limiti a 20 e 30 km/h, incroci rialzati e ciclabili protette sui due lati: una rete che collega il quartiere a Loreto, Lambrate e piazzale Piola.</p><p data-sys="comunita" hidden>Il cinema parrocchiale, chiuso dal 1997, torna a essere la sala del quartiere.</p></div><div class="ov ov--home">
+<img src="../img/piano/domani-1200.webp" srcset="../img/piano/domani-1200.webp 1200w, ../img/piano/domani-2000.webp 2000w" sizes="(min-width:1000px) 58vw, 100vw" width="1200" height="757" alt="" loading="eager">
+<svg viewBox="300 -100 2030 1280" preserveAspectRatio="none" aria-hidden="true"><path class="ov-z" data-id="piazza-durante" data-sys="piazze" d="M602.4 163.3L598.1 162.0L582.7 168.9L425.9 361.9L425.0 364.9L426.5 367.6L429.1 368.4L756.4 359.8L759.4 358.3L760.3 355.8L759.4 353.3L602.4 163.3Z"/><path class="ov-z" data-id="via-casoretto" data-sys="strade" d="M499.8 394.2L625.5 392.8L784.5 388.4L784.5 357.1L624.8 361.6L499.2 362.9L427.8 365.9L400.9 399.1L499.8 394.2ZM1366.1 358.9L1842.8 289.8L2009.0 264.4L2031.0 259.8L2052.7 251.7L2072.4 240.8L2091.1 228.1L2075.8 203.5L2074.3 202.8L2039.6 223.2L2022.2 229.7L2003.2 233.7L1838.3 258.8L1362.0 328.0L1317.0 333.3L1318.2 334.5L1330.5 332.4L1330.5 363.1L1366.1 358.9Z"/><path class="ov-z" data-id="san-materno" data-sys="piazze" d="M785.0 352.6L990.0 343.6L1005.0 341.0L1022.0 302.0L991.0 252.0L1014.0 252.0L1037.5 240.8L1095.0 328.0L1096.5 381.0L1160.0 377.0L1160.0 373.0L1172.0 372.5L1172.0 363.0L1180.0 362.5L1180.0 347.5L1262.0 336.0L1271.0 322.0L1310.0 316.0L1314.0 331.0L1318.0 335.0L1330.0 333.0L1330.0 375.0L1318.0 377.0L1317.5 470.0L1283.0 470.0L1283.0 404.5L1077.0 413.3L1077.0 432.0L1036.0 432.0L1036.0 418.0L1003.0 384.5L785.0 393.7L785.0 352.6Z"/><path class="ov-z" data-id="cinema" data-sys="comunita" d="M1150.0 232.0L1147.0 216.7L1138.3 203.7L1125.3 195.0L1110.0 192.0L1094.7 195.0L1081.7 203.7L1073.0 216.7L1070.0 232.0L1073.0 247.3L1081.7 260.3L1094.7 269.0L1110.0 272.0L1125.3 269.0L1138.3 260.3L1147.0 247.3L1150.0 232.0Z"/><path class="ov-z" data-id="viale-lombardia" data-sys="strade" d="M552.5 391.3L570.5 2172.6L638.5 2171.7L620.5 390.6L552.5 391.3Z"/><path class="ov-z" data-id="via-teodosio" data-sys="strade" d="M1581.4 -337.1L1601.3 1753.0L1669.3 1752.4L1649.4 -337.7L1581.4 -337.1Z"/><path class="ov-z" data-id="via-porpora" data-sys="strade" d="M1232.8 1027.2L1629.4 1024.2L2165.3 1015.3L2440.2 1014.3L2559.9 1015.9L2560.0 1015.9L2560.0 967.8L2559.3 967.9L2440.2 966.3L2164.7 967.3L1628.7 976.2L1232.3 979.2L-285.6 995.1L-285.2 1043.1L1232.8 1027.2Z"/><path class="ov-z" data-id="largo-gemito" data-sys="piazze" d="M2033.7 250.1L2121.9 397.2L2184.7 359.5L2096.5 212.4L2033.7 250.1Z"/></svg>
+<a class="ov-b ov-b--t" href="piazza-durante/" data-id="piazza-durante" data-sys="piazze" style="left:14.45%;top:30.80%"><span class="ov-n">1</span><span class="ov-t">Piazza Durante</span></a><a class="ov-b ov-b--t" href="via-casoretto/" data-id="via-casoretto" data-sys="strade" style="left:68.97%;top:30.84%"><span class="ov-n">2</span><span class="ov-t">Via Casoretto</span></a><a class="ov-b ov-b--b" href="san-materno/" data-id="san-materno" data-sys="piazze" style="left:45.57%;top:38.67%"><span class="ov-n">3</span><span class="ov-t">San Materno</span></a><a class="ov-b ov-b--t" href="cinema/" data-id="cinema" data-sys="comunita" style="left:39.90%;top:25.94%"><span class="ov-n">4</span><span class="ov-t">Cinema</span></a><a class="ov-b ov-b--r" href="viale-lombardia/" data-id="viale-lombardia" data-sys="strade" style="left:14.30%;top:67.19%"><span class="ov-n">5</span><span class="ov-t">Viale Lombardia</span></a><a class="ov-b ov-b--r" href="via-teodosio/" data-id="via-teodosio" data-sys="strade" style="left:65.31%;top:67.19%"><span class="ov-n">6</span><span class="ov-t">Via Teodosio</span></a><a class="ov-b ov-b--b" href="via-porpora/" data-id="via-porpora" data-sys="strade" style="left:49.26%;top:86.15%"><span class="ov-n">7</span><span class="ov-t">Via Porpora</span></a><a class="ov-b ov-b--b" href="largo-gemito/" data-id="largo-gemito" data-sys="piazze" style="left:89.12%;top:31.63%"><span class="ov-n">8</span><span class="ov-t">Largo Gemito</span></a></div>
+<ol class="legend"><li><a href="piazza-durante/" data-id="piazza-durante" data-sys="piazze"><span class="n">1</span>Piazza Durante</a></li><li><a href="via-casoretto/" data-id="via-casoretto" data-sys="strade"><span class="n">2</span>Via Casoretto</a></li><li><a href="san-materno/" data-id="san-materno" data-sys="piazze"><span class="n">3</span>San Materno</a></li><li><a href="cinema/" data-id="cinema" data-sys="comunita"><span class="n">4</span>Cinema</a></li><li><a href="viale-lombardia/" data-id="viale-lombardia" data-sys="strade"><span class="n">5</span>Viale Lombardia</a></li><li><a href="via-teodosio/" data-id="via-teodosio" data-sys="strade"><span class="n">6</span>Via Teodosio</a></li><li><a href="via-porpora/" data-id="via-porpora" data-sys="strade"><span class="n">7</span>Via Porpora</a></li><li><a href="largo-gemito/" data-id="largo-gemito" data-sys="piazze"><span class="n">8</span>Largo Gemito</a></li></ol></div>
+<div class="hero__t2"><p class="lead">Global Casoretto è una visione civica che unisce la storica identità popolare e operaia del quartiere alle energie globali di oggi — fatte di botteghe, cucine dal mondo e nuove realtà artistiche e sociali. Strade, ciclabili e piazze pensate per le persone, dove lo spazio pubblico diventa il motore di una comunità aperta e viva.</p>
+<div class="btns"><a class="btn" href="#interventi">Gli otto interventi <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10.5 5.5 15 10l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="btn btn--g" href="../tavole/global-casoretto-tavole.pdf" download><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10M5.5 9l4.5 4.5L14.5 9M4 17h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Tutte le tavole <small>PDF, 7,2 MB</small></a></div></div>
+</div></section>
+
+<section class="stats" aria-label="Il piano in numeri"><div class="wrap"><dl class="stats__l"><div><dt>405</dt><dd>alberi nuovi</dd></div><div><dt>oltre 600</dt><dd>alberi conservati</dd></div><div><dt>18.000 m²</dt><dd>di piazze e giardini, circa</dd></div><div><dt>4 km</dt><dd>di vie con ciclabile sui due lati</dd></div></dl></div></section>
+
+<section class="why" aria-labelledby="h-why"><div class="wrap why__in">
+<h2 id="h-why" class="h2">Un piano, non una lista</h2>
+<div class="why__l">
+<div><h3>Parte da quello che c'è</h3><p>Ogni intervento conserva gli alberi esistenti, oltre 600, e ne aggiunge circa 400. Le corsie si stringono a quanto serve agli autobus, e lo spazio guadagnato va a marciapiedi, ciclabili e verde.</p></div>
+<div><h3>Si tiene insieme</h3><p>La passeggiata di via Casoretto cuce piazza Durante, piazza San Materno e largo Gemito. I viali a 30 km/h portano le ciclabili fino a Loreto, Lambrate e piazzale Piola.</p></div>
+<div><h3>Riprende proposte già sul tavolo</h3><p>Il progetto di urbanistica tattica di piazza San Materno, concordato con AMAT nel 2024; «Via Porpora si Cura» di Città delle Persone e del comitato Verde Porpora; l'idea di un'unica piazza intorno alla chiesa dal libro «Milano spazio pubblico».</p></div>
+</div></div></section>
+
+<section class="ints" id="interventi" aria-labelledby="h-int"><div class="wrap">
+<div class="sec-h"><h2 id="h-int" class="h2">Gli interventi</h2><p>Trascina il cursore per vedere ogni luogo oggi e con il progetto.</p></div>
+<div class="cards"><article class="card" id="c-piazza-durante">
+<div class="cmp" style="--x:50%">
+<img class="cmp__a" src="../img/z/piazza-durante/oggi-800.webp" srcset="../img/z/piazza-durante/oggi-800.webp 800w, ../img/z/piazza-durante/oggi-1600.webp 1600w" sizes="(min-width:1100px) 540px, (min-width:760px) 46vw, 100vw" width="1600" height="1200" alt="Piazza Durante oggi">
+<img class="cmp__b" src="../img/z/piazza-durante/domani-800.webp" srcset="../img/z/piazza-durante/domani-800.webp 800w, ../img/z/piazza-durante/domani-1600.webp 1600w" sizes="(min-width:1100px) 540px, (min-width:760px) 46vw, 100vw" width="1600" height="1200" alt="Piazza Durante con il progetto">
+<span class="cmp__l cmp__l--a">Oggi</span><span class="cmp__l cmp__l--b">Con il progetto</span>
+<span class="cmp__h" aria-hidden="true"><span class="cmp__k"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4 12l5 5M15 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+<input class="cmp__r" type="range" min="0" max="100" value="50" aria-label="Confronta Piazza Durante oggi e con il progetto">
+</div>
+<div class="card__b"><p class="kick">1 · Piazza</p>
+<h3><a href="piazza-durante/">Piazza Durante</a></h3>
+<p class="tag">Dal benzinaio a una piazza verde</p>
+<dl class="facts facts--s"><div><dt>8.000 m²</dt><dd>di piazza senza auto</dd></div><div><dt>67</dt><dd>alberi conservati</dd></div><div><dt>16</dt><dd>alberi nuovi</dd></div></dl>
+<a class="more" href="piazza-durante/" tabindex="-1" aria-hidden="true">Apri l'intervento <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10.5 5.5 15 10l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+</article>
+<article class="card" id="c-via-casoretto">
+<div class="cmp" style="--x:50%">
+<img class="cmp__a" src="../img/z/via-casoretto/oggi-800.webp" srcset="../img/z/via-casoretto/oggi-800.webp 800w, ../img/z/via-casoretto/oggi-1600.webp 1600w" sizes="(min-width:1100px) 540px, (min-width:760px) 46vw, 100vw" width="1600" height="1200" alt="Via Casoretto oggi">
+<img class="cmp__b" src="../img/z/via-casoretto/domani-800.webp" srcset="../img/z/via-casoretto/domani-800.webp 800w, ../img/z/via-casoretto/domani-1600.webp 1600w" sizes="(min-width:1100px) 540px, (min-width:760px) 46vw, 100vw" width="1600" height="1200" alt="Via Casoretto con il progetto">
+<span class="cmp__l cmp__l--a">Oggi</span><span class="cmp__l cmp__l--b">Con il progetto</span>
+<span class="cmp__h" aria-hidden="true"><span class="cmp__k"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4 12l5 5M15 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+<input class="cmp__r" type="range" min="0" max="100" value="50" aria-label="Confronta Via Casoretto oggi e con il progetto">
+</div>
+<div class="card__b"><p class="kick">2 · Strada</p>
+<h3><a href="via-casoretto/">La passeggiata di via Casoretto</a></h3>
+<p class="tag">Una passeggiata alberata lunga 830 metri</p>
+<dl class="facts facts--s"><div><dt>830 m</dt><dd>di passeggiata</dd></div><div><dt>20 km/h</dt><dd>limite di velocità</dd></div><div><dt>115</dt><dd>alberi nuovi</dd></div></dl>
+<a class="more" href="via-casoretto/" tabindex="-1" aria-hidden="true">Apri l'intervento <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10.5 5.5 15 10l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+</article>
+<article class="card" id="c-san-materno">
+<div class="cmp" style="--x:50%">
+<img class="cmp__a" src="../img/z/san-materno/oggi-800.webp" srcset="../img/z/san-materno/oggi-800.webp 800w, ../img/z/san-materno/oggi-1600.webp 1600w" sizes="(min-width:1100px) 540px, (min-width:760px) 46vw, 100vw" width="1600" height="1200" alt="San Materno oggi" loading="lazy">
+<img class="cmp__b" src="../img/z/san-materno/domani-800.webp" srcset="../img/z/san-materno/domani-800.webp 800w, ../img/z/san-materno/domani-1600.webp 1600w" sizes="(min-width:1100px) 540px, (min-width:760px) 46vw, 100vw" width="1600" height="1200" alt="San Materno con il progetto" loading="lazy">
+<span class="cmp__l cmp__l--a">Oggi</span><span class="cmp__l cmp__l--b">Con il progetto</span>
+<span class="cmp__h" aria-hidden="true"><span class="cmp__k"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4 12l5 5M15 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+<input class="cmp__r" type="range" min="0" max="100" value="50" aria-label="Confronta San Materno oggi e con il progetto">
+</div>
+<div class="card__b"><p class="kick">3 · Piazza</p>
+<h3><a href="san-materno/">Piazza San Materno</a></h3>
+<p class="tag">Un'unica piazza intorno alla chiesa</p>
+<dl class="facts facts--s"><div><dt>8.400 m²</dt><dd>di piazza su un'unica quota</dd></div><div><dt>32</dt><dd>alberi nuovi</dd></div><div><dt>1.700 m²</dt><dd>di verde</dd></div></dl>
+<a class="more" href="san-materno/" tabindex="-1" aria-hidden="true">Apri l'intervento <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10.5 5.5 15 10l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+</article>
+<article class="card" id="c-cinema">
+<a class="vis vis--card" href="cinema/" tabindex="-1" aria-hidden="true"><img src="../img/cinema/fig-1-800.webp" width="1600" height="1435" alt="" loading="lazy"></a>
+<div class="card__b"><p class="kick">4 · Luogo</p>
+<h3><a href="cinema/">Cinema del Casoretto</a></h3>
+<p class="tag">Riaccendere la sala chiusa dal 1997</p>
+<dl class="facts facts--s"><div><dt>1997</dt><dd>anno di chiusura</dd></div><div><dt>Per tutti</dt><dd>film, assemblee, teatro</dd></div></dl>
+<a class="more" href="cinema/" tabindex="-1" aria-hidden="true">Apri l'intervento <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10.5 5.5 15 10l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+</article>
+<article class="card" id="c-viale-lombardia">
+<div class="cmp" style="--x:50%">
+<img class="cmp__a" src="../img/z/viale-lombardia/oggi-800.webp" srcset="../img/z/viale-lombardia/oggi-800.webp 800w, ../img/z/viale-lombardia/oggi-1600.webp 1600w" sizes="(min-width:1100px) 540px, (min-width:760px) 46vw, 100vw" width="1600" height="1200" alt="Viale Lombardia oggi" loading="lazy">
+<img class="cmp__b" src="../img/z/viale-lombardia/domani-800.webp" srcset="../img/z/viale-lombardia/domani-800.webp 800w, ../img/z/viale-lombardia/domani-1600.webp 1600w" sizes="(min-width:1100px) 540px, (min-width:760px) 46vw, 100vw" width="1600" height="1200" alt="Viale Lombardia con il progetto" loading="lazy">
+<span class="cmp__l cmp__l--a">Oggi</span><span class="cmp__l cmp__l--b">Con il progetto</span>
+<span class="cmp__h" aria-hidden="true"><span class="cmp__k"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4 12l5 5M15 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+<input class="cmp__r" type="range" min="0" max="100" value="50" aria-label="Confronta Viale Lombardia oggi e con il progetto">
+</div>
+<div class="card__b"><p class="kick">5 · Strada</p>
+<h3><a href="viale-lombardia/">Viale Lombardia</a></h3>
+<p class="tag">Un viale a 30 all'ora, con la ciclabile</p>
+<dl class="facts facts--s"><div><dt>850 m</dt><dd>da piazza Durante a Piola</dd></div><div><dt>248</dt><dd>alberi conservati</dd></div><div><dt>30 km/h</dt><dd>limite di velocità</dd></div></dl>
+<a class="more" href="viale-lombardia/" tabindex="-1" aria-hidden="true">Apri l'intervento <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10.5 5.5 15 10l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+</article>
+<article class="card" id="c-via-teodosio">
+<div class="cmp" style="--x:50%">
+<img class="cmp__a" src="../img/z/via-teodosio/oggi-800.webp" srcset="../img/z/via-teodosio/oggi-800.webp 800w, ../img/z/via-teodosio/oggi-1600.webp 1600w" sizes="(min-width:1100px) 540px, (min-width:760px) 46vw, 100vw" width="1600" height="1200" alt="Via Teodosio oggi" loading="lazy">
+<img class="cmp__b" src="../img/z/via-teodosio/domani-800.webp" srcset="../img/z/via-teodosio/domani-800.webp 800w, ../img/z/via-teodosio/domani-1600.webp 1600w" sizes="(min-width:1100px) 540px, (min-width:760px) 46vw, 100vw" width="1600" height="1200" alt="Via Teodosio con il progetto" loading="lazy">
+<span class="cmp__l cmp__l--a">Oggi</span><span class="cmp__l cmp__l--b">Con il progetto</span>
+<span class="cmp__h" aria-hidden="true"><span class="cmp__k"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4 12l5 5M15 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+<input class="cmp__r" type="range" min="0" max="100" value="50" aria-label="Confronta Via Teodosio oggi e con il progetto">
+</div>
+<div class="card__b"><p class="kick">6 · Strada</p>
+<h3><a href="via-teodosio/">Via Teodosio</a></h3>
+<p class="tag">Lo stesso disegno, per un chilometro</p>
+<dl class="facts facts--s"><div><dt>1 km</dt><dd>da piazza Sire Raul a via Pacini</dd></div><div><dt>240</dt><dd>alberi conservati</dd></div><div><dt>29</dt><dd>alberi nuovi</dd></div></dl>
+<a class="more" href="via-teodosio/" tabindex="-1" aria-hidden="true">Apri l'intervento <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10.5 5.5 15 10l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+</article>
+<article class="card" id="c-via-porpora">
+<div class="cmp" style="--x:50%">
+<img class="cmp__a" src="../img/z/via-porpora/oggi-800.webp" srcset="../img/z/via-porpora/oggi-800.webp 800w, ../img/z/via-porpora/oggi-1600.webp 1600w" sizes="(min-width:1100px) 540px, (min-width:760px) 46vw, 100vw" width="1600" height="1200" alt="Via Porpora oggi" loading="lazy">
+<img class="cmp__b" src="../img/z/via-porpora/domani-800.webp" srcset="../img/z/via-porpora/domani-800.webp 800w, ../img/z/via-porpora/domani-1600.webp 1600w" sizes="(min-width:1100px) 540px, (min-width:760px) 46vw, 100vw" width="1600" height="1200" alt="Via Porpora con il progetto" loading="lazy">
+<span class="cmp__l cmp__l--a">Oggi</span><span class="cmp__l cmp__l--b">Con il progetto</span>
+<span class="cmp__h" aria-hidden="true"><span class="cmp__k"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4 12l5 5M15 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+<input class="cmp__r" type="range" min="0" max="100" value="50" aria-label="Confronta Via Porpora oggi e con il progetto">
+</div>
+<div class="card__b"><p class="kick">7 · Strada</p>
+<h3><a href="via-porpora/">Via Porpora</a></h3>
+<p class="tag">Più sicura e più verde, da Loreto a Lambrate</p>
+<dl class="facts facts--s"><div><dt>1,5 km</dt><dd>da Loreto a Lambrate</dd></div><div><dt>5</dt><dd>nuovi semafori pedonali</dd></div><div><dt>190</dt><dd>alberi nuovi</dd></div></dl>
+<a class="more" href="via-porpora/" tabindex="-1" aria-hidden="true">Apri l'intervento <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10.5 5.5 15 10l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+</article>
+<article class="card" id="c-largo-gemito">
+<div class="cmp" style="--x:50%">
+<img class="cmp__a" src="../img/z/largo-gemito/oggi-800.webp" srcset="../img/z/largo-gemito/oggi-800.webp 800w, ../img/z/largo-gemito/oggi-1600.webp 1600w" sizes="(min-width:1100px) 540px, (min-width:760px) 46vw, 100vw" width="1600" height="1200" alt="Largo Gemito oggi" loading="lazy">
+<img class="cmp__b" src="../img/z/largo-gemito/domani-800.webp" srcset="../img/z/largo-gemito/domani-800.webp 800w, ../img/z/largo-gemito/domani-1600.webp 1600w" sizes="(min-width:1100px) 540px, (min-width:760px) 46vw, 100vw" width="1600" height="1200" alt="Largo Gemito con il progetto" loading="lazy">
+<span class="cmp__l cmp__l--a">Oggi</span><span class="cmp__l cmp__l--b">Con il progetto</span>
+<span class="cmp__h" aria-hidden="true"><span class="cmp__k"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4 12l5 5M15 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+<input class="cmp__r" type="range" min="0" max="100" value="50" aria-label="Confronta Largo Gemito oggi e con il progetto">
+</div>
+<div class="card__b"><p class="kick">8 · Giardino</p>
+<h3><a href="largo-gemito/">Largo Gemito</a></h3>
+<p class="tag">Un giardino al posto del piazzale</p>
+<dl class="facts facts--s"><div><dt>1.350 m²</dt><dd>di giardino</dd></div><div><dt>16</dt><dd>alberi nuovi</dd></div><div><dt>15</dt><dd>posti auto in ordine</dd></div></dl>
+<a class="more" href="largo-gemito/" tabindex="-1" aria-hidden="true">Apri l'intervento <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10.5 5.5 15 10l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+</article></div></div></section>
+
+<section class="mat" id="materiali" aria-labelledby="h-mat"><div class="wrap mat__in">
+<div><h2 id="h-mat" class="h2">Materiali</h2><p>Le tavole di progetto, una per intervento, da stampare o portare in assemblea.</p>
+<div class="btns"><a class="btn" href="../tavole/global-casoretto-tavole.pdf" download><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10M5.5 9l4.5 4.5L14.5 9M4 17h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Tutte le tavole in PDF <small>7,2 MB</small></a><a class="btn btn--g" href="../tavole/global-casoretto-tavole-png.zip" download><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10M5.5 9l4.5 4.5L14.5 9M4 17h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Tutte in PNG <small>ZIP, 16,6 MB</small></a><a class="btn btn--g" href="../materiali/san-materno-progetto-amat-2024.pdf" download><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10M5.5 9l4.5 4.5L14.5 9M4 17h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Progetto di piazza San Materno concordato con AMAT <small>PDF</small></a><a class="btn btn--g" href="../"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 5 7 3l6 2 4.5-2v12L13 17l-6-2-4.5 2zM7 3v12M13 5v12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Esplora la mappa completa</a></div></div>
+<ul class="dl"><li><span class="n">0</span><span class="t">Panoramica degli interventi</span><a href="../tavole/00-global-casoretto-panoramica.pdf" download>PDF</a><a href="../tavole/00-global-casoretto-panoramica.png" download>PNG</a></li><li><span class="n">1</span><span class="t">Piazza Durante</span><a href="../tavole/01-piazza-durante.pdf" download>PDF</a><a href="../tavole/01-piazza-durante.png" download>PNG</a></li><li><span class="n">2</span><span class="t">La passeggiata di via Casoretto</span><a href="../tavole/02-via-casoretto.pdf" download>PDF</a><a href="../tavole/02-via-casoretto.png" download>PNG</a></li><li><span class="n">3</span><span class="t">Piazza San Materno</span><a href="../tavole/03-san-materno.pdf" download>PDF</a><a href="../tavole/03-san-materno.png" download>PNG</a></li><li><span class="n">4</span><span class="t">Cinema del Casoretto</span><a href="../tavole/05-cinema.pdf" download>PDF</a><a href="../tavole/05-cinema.png" download>PNG</a></li><li><span class="n">5</span><span class="t">Viale Lombardia</span><a href="../tavole/06-viale-lombardia.pdf" download>PDF</a><a href="../tavole/06-viale-lombardia.png" download>PNG</a></li><li><span class="n">6</span><span class="t">Via Teodosio</span><a href="../tavole/07-via-teodosio.pdf" download>PDF</a><a href="../tavole/07-via-teodosio.png" download>PNG</a></li><li><span class="n">7</span><span class="t">Via Porpora</span><a href="../tavole/08-via-porpora.pdf" download>PDF</a><a href="../tavole/08-via-porpora.png" download>PNG</a></li><li><span class="n">8</span><span class="t">Largo Gemito</span><a href="../tavole/09-largo-gemito.pdf" download>PDF</a><a href="../tavole/09-largo-gemito.png" download>PNG</a></li></ul>
+</div></section>
+
+<section class="who" id="chi" aria-labelledby="h-chi"><div class="wrap who__in">
+<h2 id="h-chi" class="h2">Chi siamo</h2>
+<div class="who__t">
+<p class="lead lead--s">Global Casoretto è una proposta di concept nata dal quartiere. La promuove <strong>CAMI – Cittadinanza Attiva Milano</strong> insieme a <strong>Città delle Persone</strong> e <strong>Maledette Biciclette Milanesi</strong>. Il nome viene da un articolo di Pier Andrea Canei su Internazionale (2020).</p>
+<p>Misure e numeri sono indicativi: sono la base per sviluppare il progetto con il Comune di Milano e il Municipio 3.</p>
+<h3>Fonti e crediti</h3>
+<p>Lo stato attuale viene dal rilievo del Comune di Milano (Database Topografico 2020, CC BY 4.0) e dal censimento degli alberi (open data, marzo 2025). Fermate e linee: ATM, open data del Comune di Milano. Ferrovia: © OpenStreetMap contributors.</p>
+<p>Piazza San Materno riprende il progetto di urbanistica tattica di Auge architetti, con Città delle Persone e Maledette Biciclette Milanesi, concordato con AMAT (2024), e l'idea di un unico ambito intorno alla chiesa dal libro «Milano spazio pubblico» (Quinzii Terna Architecture, LetteraVentidue). Via Porpora riprende la proposta «Via Porpora si Cura» di Città delle Persone e del comitato Verde Porpora.</p>
+</div></div></section>
+</main>
+<footer class="foot"><div class="wrap foot__in">
+<div><a class="brand" href="./" aria-label="Global Casoretto, pagina iniziale"><span class="wm-g">Global</span> <span class="wm-c">Casoretto</span></a><p>Una proposta di concept di <strong>CAMI – Cittadinanza Attiva Milano</strong>, con <strong>Città delle Persone</strong> e <strong>Maledette Biciclette Milanesi</strong>. Misure e numeri sono indicativi.</p></div>
+<ul class="foot__l"><li><a href="./#piano">Il piano</a></li><li><a href="./#interventi">Gli interventi</a></li><li><a href="./#materiali">Materiali</a></li><li><a href="./#chi">Chi siamo e fonti</a></li><li><a href="https://github.com/cittadinanzaattivamilano/global-casoretto">Codice e file su GitHub</a></li></ul>
+</div></footer>
+<dialog class="zv" id="zv" aria-label="Immagine a schermo intero"><div class="zv__vp"><div class="zv__in"></div></div><div class="zv__bar"><span class="zv__hint">Due dita per ingrandire</span><button class="zv__x" type="button">Chiudi</button></div></dialog>
+<p class="toast" role="status"></p>
+<script src="../assets/gc3.js?v=mx7d85lz" defer></script>
 </body>
 </html>
