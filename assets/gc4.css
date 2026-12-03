@@ -274,4 +274,4 @@ ol,ul{padding:0;list-style:none}
 .pm-ill::after{content:'';position:absolute;left:-.65px;bottom:0;width:1.3px;height:26px;background:var(--blue)}
 .pm-ill img{position:absolute;left:0;bottom:26px;transform:translateX(-50%);width:240px;max-width:none;height:auto;display:block;background:#fff;border:1.5px solid var(--blue);box-sizing:border-box}
 @media (max-width:999px){.pm-ill img{width:170px}}
-@media (max-width:999px){.pg-int .mp{height:min(56vh,480px)}}
+@media (max-width:999px){.mp,.pg-int .mp{height:min(56vh,480px)}}
