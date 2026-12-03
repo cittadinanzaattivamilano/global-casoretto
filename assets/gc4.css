@@ -68,12 +68,11 @@ ol,ul{padding:0;list-style:none}
 .mp__map{position:absolute;inset:0}
 .mp__still{display:none}
 .no-js .mp__still{display:block}
-.no-js .mp__seg,.no-js .mp__fs,.no-js .mp__lgb{display:none}
+.no-js .mp__seg,.no-js .mp__lgb{display:none}
 .mp .maplibregl-canvas{outline:none}
 .mp__seg{position:absolute;z-index:6;left:10px;top:10px;display:flex;background:#fff;border:1.5px solid var(--blue)}
 .mp__seg button{height:34px;padding:0 12px;font-weight:700;font-size:14px}
 .mp__seg button[aria-pressed="true"]{background:var(--blue);color:#fff}
-.mp__fs{position:absolute;z-index:6;right:10px;top:10px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:#fff;border:1.5px solid var(--blue)}
 .mp__lgb{position:absolute;z-index:6;left:10px;bottom:10px;height:34px;padding:0 12px;background:#fff;border:1.5px solid var(--blue);font-weight:700;font-size:14px}
 .mp__lgb[aria-expanded="true"]{background:var(--blue);color:#fff}
 .mp__lg{position:absolute;z-index:7;left:10px;bottom:52px;max-width:calc(100% - 20px);background:#fff;border:1.5px solid var(--blue);padding:10px 12px}
@@ -84,10 +83,9 @@ ol,ul{padding:0;list-style:none}
 .mp__lg i.z{background:repeating-linear-gradient(90deg,#b3c0ff 0 3px,#fff 3px 5px);border:1px solid #b3c0ff}
 .mbtns{position:absolute;z-index:6;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}
 .mbtn{width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:#fff;border:1.5px solid var(--blue)}
-.mbtn:hover,.mp__fs:hover,.mp__lgb:hover{background:var(--tint)}
+.mbtn:hover,.mp__lgb:hover{background:var(--tint)}
 .maplibregl-cooperative-gesture-screen{font-family:var(--sans)!important;background:rgba(28,68,255,.78)!important;font-size:15px!important}
-.mp.is-fs{position:fixed;inset:0;z-index:60;height:100%;max-height:none;border:0}
-body.has-fs{overflow:hidden}
+
 /* labels of the interventions (home) */
 .gl-layer{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}
 .gl{position:absolute;left:0;top:0;will-change:transform;transition:opacity .2s}
@@ -268,12 +266,6 @@ body.has-fs{overflow:hidden}
 .mp.is-ready .mp__map,.no-js .mp__map{opacity:1}
 .mp.is-live:not(.is-ready)::after{content:'Carico la mappa…';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:14px;font-weight:700;color:var(--blue);opacity:.7}
 
-.mp__go{display:none;position:absolute;z-index:6;right:10px;bottom:10px;height:36px;padding:0 14px;background:var(--blue);color:#fff;font-weight:700;font-size:14px;align-items:center;gap:8px}
-.mp__go .i{width:18px;height:18px}
-.mp.is-preview .mp__go{display:inline-flex}
-.mp.is-preview .mbtns{display:none}
-.mp.is-preview .maplibregl-canvas{cursor:pointer}
-.mp.is-preview .mp__fs{display:none}
 .pm[hidden],.pmd[hidden]{display:none}
 .pmd.is-sub:not(.is-on){width:7px;height:7px;margin:-3.5px 0 0 -3.5px;background:#7d93ff;box-shadow:0 0 0 1.5px #fff}
 .gl__br{display:none}

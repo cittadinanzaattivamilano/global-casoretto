@@ -144,22 +144,12 @@ const setS=s=>{ el.dataset.s=s; seg.forEach(b=>b.setAttribute('aria-pressed',Str
 seg.forEach(b=>b.addEventListener('click',()=>setS(b.dataset.s)));
 const lgb=$('.mp__lgb',el), lg=$('.mp__lg',el);
 lgb.addEventListener('click',()=>{ const o=lg.hidden; lg.hidden=!o; lgb.setAttribute('aria-expanded',String(o)); });
-const fsb=$('.mp__fs',el), fsIcon=fsb.innerHTML;
-const setFs=on=>{ el.classList.toggle('is-fs',on); document.body.classList.toggle('has-fs',on); fsb.innerHTML=on?I.close:fsIcon; fsb.setAttribute('aria-label',on?'Chiudi lo schermo intero':'Mappa a schermo intero');
-  applyMode();
-  requestAnimationFrame(()=>{ map.resize(); relayout(); }); };
-fsb.addEventListener('click',()=>{ if(el.classList.contains('is-fs')){ if(history.state&&history.state.fs) history.back(); else setFs(false); } else { setFs(true); history.pushState({fs:1},''); gc('mappa/schermo-intero'); } });
-addEventListener('popstate',()=>{ if(el.classList.contains('is-fs')) setFs(false); });
-addEventListener('keydown',e=>{ if(e.key==='Escape'&&el.classList.contains('is-fs')) fsb.click(); });
-// on the phone the map inside the page is a still preview: one finger scrolls the page, a tap opens it full screen
-function applyMode(){ const free=desk.matches||el.classList.contains('is-fs');
-  [map.dragPan,map.scrollZoom,map.touchZoomRotate,map.doubleClickZoom,map.keyboard].forEach(h=>free?h.enable():h.disable());
-  if(free){ map.touchZoomRotate.disableRotation(); map.keyboard.disableRotation(); } el.classList.toggle('is-preview',!free); }
+// no full screen: on the phone one finger scrolls the page and two fingers move and zoom the map, with the + and − buttons always there
+function applyMode(){ const d=desk.matches;
+  [map.dragPan,map.scrollZoom,map.keyboard].forEach(h=>d?h.enable():h.disable());
+  map.touchZoomRotate.enable(); map.touchZoomRotate.disableRotation(); map.doubleClickZoom.enable(); map.keyboard.disableRotation();
+  el.classList.toggle('is-touch',!d); }
 desk.addEventListener('change',applyMode); applyMode();
-const openFs=()=>{ if(!el.classList.contains('is-fs')){ setFs(true); history.pushState({fs:1},''); gc('mappa/schermo-intero'); } };
-$('.mp__go',el).addEventListener('click',openFs);
-map.on('click',e=>{ if(!el.classList.contains('is-preview')) return; const t=e.originalEvent&&e.originalEvent.target; if(t&&t.closest&&t.closest('.pm,.gl__t')) return;
-  if(!zone&&map.getLayer('zones-fill')&&map.queryRenderedFeatures(e.point,{layers:['zones-fill']}).length) return; openFs(); });
 
 /* zone outlines */
 map.on('load',()=>{
@@ -191,7 +181,7 @@ if(!zone){
   const nearPt=(r,p)=>({x:Math.max(r.x,Math.min(p.x,r.r)),y:Math.max(r.y,Math.min(p.y,r.b))});
   const segHits=(a,b,r)=>{ for(let t=0;t<=1;t+=0.1){ const x=a.x+(b.x-a.x)*t, y=a.y+(b.y-a.y)*t; if(x>r.x&&x<r.r&&y>r.y&&y<r.b) return true; } return false; };
   relayout=()=>{ const c=map.getContainer(), W=c.clientWidth, H=c.clientHeight, M=8, AIR=12, mr=c.getBoundingClientRect(), taken=[], leads=[];
-    for(const e of $$('.mbtns,.mp__seg,.mp__fs,.mp__lgb,.mp__lg:not([hidden])',el)){ const r=e.getBoundingClientRect(); if(r.width) taken.push({x:r.left-mr.left,y:r.top-mr.top,r:r.right-mr.left,b:r.bottom-mr.top}); }
+    for(const e of $$('.mbtns,.mp__seg,.mp__lgb,.mp__lg:not([hidden])',el)){ const r=e.getBoundingClientRect(); if(r.width) taken.push({x:r.left-mr.left,y:r.top-mr.top,r:r.right-mr.left,b:r.bottom-mr.top}); }
     // the drawn zones, as points every few pixels along their outlines
     const zpts=[]; for(const p of P) for(const rg of p.parts){ let prev=null; for(const q of rg){ const P0=map.project(toLL(q[0],q[1]));
       if(prev){ const n=Math.ceil(Math.hypot(P0.x-prev.x,P0.y-prev.y)/6); for(let i=1;i<=n;i++) zpts.push({x:prev.x+(P0.x-prev.x)*i/n,y:prev.y+(P0.y-prev.y)*i/n,id:p.id}); } prev=P0; } }
@@ -257,7 +247,7 @@ if(zone){
     M.push({k,j,ll:toLL(pt[0],pt[1]),b,d,on:false,chip:false,ox:0,oy:0,lx:0,ly:0}); }));
   let selK=null;
   relayout=()=>{ const c=map.getContainer(), W=c.clientWidth, H=c.clientHeight, mr=c.getBoundingClientRect(), E=6, taken=[];
-    for(const e of $$('.mbtns,.mp__seg,.mp__fs,.mp__lgb,.mp__lg:not([hidden]),.mp__go',el)){ const r=e.getBoundingClientRect(); if(r.width) taken.push({x:r.left-mr.left,y:r.top-mr.top,r:r.right-mr.left,b:r.bottom-mr.top}); }
+    for(const e of $$('.mbtns,.mp__seg,.mp__lgb,.mp__lg:not([hidden])',el)){ const r=e.getBoundingClientRect(); if(r.width) taken.push({x:r.left-mr.left,y:r.top-mr.top,r:r.right-mr.left,b:r.bottom-mr.top}); }
     // the street edges, as points every few pixels
     const zpts=[]; for(const rg of zone.parts){ let prev=null; for(const q of [...rg,rg[0]]){ const P0=map.project(toLL(q[0],q[1]));
       if(prev){ const n=Math.ceil(Math.hypot(P0.x-prev.x,P0.y-prev.y)/5); for(let i=1;i<=n;i++) zpts.push({x:prev.x+(P0.x-prev.x)*i/n,y:prev.y+(P0.y-prev.y)*i/n}); } prev=P0; } }
