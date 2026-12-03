@@ -1,31 +1,20 @@
 # Global Casoretto
 
-Come potrebbe cambiare il Casoretto (Municipio 3, Milano): otto idee tra piazze senza auto, strade più sicure e più alberi.
+Un piano per il Casoretto (Municipio 3, Milano): otto interventi pensati insieme. Tre piazze, quattro strade più lente con le ciclabili, un cinema da riaprire e circa 400 alberi nuovi.
 
 **Sito:** https://www.camimilano.it/global-casoretto/
 
-- **Una sola mappa del quartiere**, con tutti i progetti disegnati al loro posto. Più ci si avvicina, più dettagli compaiono.
-- **Oggi / Domani**: un interruttore mostra lo stato attuale e il progetto.
-- **Mappa libera**: ci si muove e si ingrandisce liberamente; un clic su una zona apre la scheda e sposta la mappa solo se serve.
-- **Giro guidato**: il pulsante "Prossimo" porta da un luogo al successivo.
-- **Per approfondire**: una pagina tecnica per ogni tavola e tutte le tavole scaricabili in PDF e PNG (`tavole/`).
+- **Home**: la mappa del quartiere con gli otto interventi, divisi in piazze, strade e cinema; il progetto in breve, le tavole da scaricare, chi siamo e le fonti.
+- **Una pagina per intervento**, sempre nello stesso ordine: titolo, mappa, cosa cambia, sezione (per le strade), nel dettaglio, alberi, immagini, tavola.
+- **Una sola mappa, sempre la stessa**: zoom e spostamento liberi, Oggi/Progetto negli interventi, legenda, schermo intero. Sul telefono si muove con due dita.
+- **Segni**: gli interventi si riconoscono dal nome, i numeri indicano i punti dentro un intervento.
+- `mappa/`: la vecchia mappa esplorabile, tenuta come archivio.
 
-| N. | Luogo |
-|---|---|
-| 1 | Piazza Durante (con l'affaccio) |
-| 2 | La passeggiata di via Casoretto |
-| 3 | Piazza San Materno (con via Accademia) |
-| 4 | Cinema del Casoretto |
-| 5 | Viale Lombardia |
-| 6 | Via Teodosio |
-| 7 | Via Porpora |
-| 8 | Largo Gemito |
-
-Idee di concept: misure e numeri sono indicativi.
+Proposta di concept: misure e numeri sono indicativi.
 
 ## Com'è fatto
 
-Sito statico, senza build: HTML, CSS e JavaScript, con [Leaflet](https://leafletjs.com/) (BSD-2-Clause) per la mappa. La mappa è fatta di tasselli già disegnati in `tiles/oggi` e `tiles/domani`; i testi e i punti sono in `assets/data.js`. Pubblicato con GitHub Pages dal ramo `main`.
+Sito statico. Le pagine sono generate da `assets/data.js` (testi e punti); stile in `assets/gc4.css`, script in `assets/gc4.js`. La mappa usa [MapLibre GL JS](https://maplibre.org/) (BSD-3-Clause, in `assets/vendor/`) sui tasselli già disegnati in `tiles/oggi` e `tiles/domani`. Pubblicato con GitHub Pages dal ramo `main`.
 
 ## Fonti
 
