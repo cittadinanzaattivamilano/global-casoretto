@@ -262,3 +262,9 @@ body.has-fs{overflow:hidden}
 .mp__map{opacity:0;transition:opacity .3s}
 .mp.is-ready .mp__map,.no-js .mp__map{opacity:1}
 .mp.is-live:not(.is-ready)::after{content:'Carico la mappa…';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:14px;font-weight:700;color:var(--blue);opacity:.7}
+
+.mp__go{display:none;position:absolute;z-index:6;right:10px;bottom:10px;height:36px;padding:0 14px;background:var(--blue);color:#fff;font-weight:700;font-size:14px;align-items:center;gap:8px}
+.mp__go .i{width:18px;height:18px}
+.mp.is-preview .mp__go{display:inline-flex}
+.mp.is-preview .mbtns{display:none}
+.mp.is-preview .maplibregl-canvas{cursor:pointer}

@@ -122,7 +122,7 @@ const style={version:8,sources:{
     {id:'domani',type:'raster',source:'domani',paint:{'raster-fade-duration':100,'raster-opacity':1,'raster-opacity-transition':{duration:300}}}]};
 const LOCALE={'CooperativeGesturesHandler.WindowsHelpText':'Usa Ctrl + rotellina per ingrandire la mappa','CooperativeGesturesHandler.MacHelpText':'Usa ⌘ + rotellina per ingrandire la mappa','CooperativeGesturesHandler.MobileHelpText':'Usa due dita per muovere la mappa'};
 const map=new ML.Map({container:$('.mp__map',el),style,bounds:LLB(fitB),fitBoundsOptions:{padding:{top:56,bottom:56,left:24,right:24}},maxBounds:LLB(maxB),maxZoom:K+5.6,
-  renderWorldCopies:false,attributionControl:false,dragRotate:false,pitchWithRotate:false,touchPitch:false,boxZoom:false,fadeDuration:100,locale:LOCALE,cooperativeGestures:!desk.matches});
+  renderWorldCopies:false,attributionControl:false,dragRotate:false,pitchWithRotate:false,touchPitch:false,boxZoom:false,fadeDuration:100,locale:LOCALE,cooperativeGestures:false});
 map.touchZoomRotate.disableRotation(); map.keyboard.disableRotation();
 const fitZ=map.getZoom(); map.setMinZoom(fitZ-0.6);
 el.dataset.s='domani'; el.classList.add('is-live');
@@ -146,12 +146,20 @@ const lgb=$('.mp__lgb',el), lg=$('.mp__lg',el);
 lgb.addEventListener('click',()=>{ const o=lg.hidden; lg.hidden=!o; lgb.setAttribute('aria-expanded',String(o)); });
 const fsb=$('.mp__fs',el), fsIcon=fsb.innerHTML;
 const setFs=on=>{ el.classList.toggle('is-fs',on); document.body.classList.toggle('has-fs',on); fsb.innerHTML=on?I.close:fsIcon; fsb.setAttribute('aria-label',on?'Chiudi lo schermo intero':'Mappa a schermo intero');
-  if(map.cooperativeGestures){ if(on||desk.matches) map.cooperativeGestures.disable(); else map.cooperativeGestures.enable(); }
+  applyMode();
   requestAnimationFrame(()=>{ map.resize(); relayout(); }); };
 fsb.addEventListener('click',()=>{ if(el.classList.contains('is-fs')){ if(history.state&&history.state.fs) history.back(); else setFs(false); } else { setFs(true); history.pushState({fs:1},''); gc('mappa/schermo-intero'); } });
 addEventListener('popstate',()=>{ if(el.classList.contains('is-fs')) setFs(false); });
 addEventListener('keydown',e=>{ if(e.key==='Escape'&&el.classList.contains('is-fs')) fsb.click(); });
-desk.addEventListener('change',()=>{ if(!map.cooperativeGestures) return; if(desk.matches||el.classList.contains('is-fs')) map.cooperativeGestures.disable(); else map.cooperativeGestures.enable(); });
+// on the phone the map inside the page is a still preview: one finger scrolls the page, a tap opens it full screen
+function applyMode(){ const free=desk.matches||el.classList.contains('is-fs');
+  [map.dragPan,map.scrollZoom,map.touchZoomRotate,map.doubleClickZoom,map.keyboard].forEach(h=>free?h.enable():h.disable());
+  if(free){ map.touchZoomRotate.disableRotation(); map.keyboard.disableRotation(); } el.classList.toggle('is-preview',!free); }
+desk.addEventListener('change',applyMode); applyMode();
+const openFs=()=>{ if(!el.classList.contains('is-fs')){ setFs(true); history.pushState({fs:1},''); gc('mappa/schermo-intero'); } };
+$('.mp__go',el).addEventListener('click',openFs);
+map.on('click',e=>{ if(!el.classList.contains('is-preview')) return; const t=e.originalEvent&&e.originalEvent.target; if(t&&t.closest&&t.closest('.pm,.gl__t')) return;
+  if(!zone&&map.getLayer('zones-fill')&&map.queryRenderedFeatures(e.point,{layers:['zones-fill']}).length) return; openFs(); });
 
 /* zone outlines */
 map.on('load',()=>{
