@@ -292,7 +292,7 @@ if(zone){
   let ill=null;
   if(zone.id==='cinema'){ ill=document.createElement('div'); ill.className='pm-ill';
     ill.innerHTML=`<img src="${ROOT}img/cinema/facciata-800.webp" width="800" height="613" alt="La facciata del cinema Casoretto">`;
-    layer.appendChild(ill); ill.ll=toLL(zone.anchor[0],zone.anchor[1]-40); }
+    layer.appendChild(ill); ill.ll=toLL(zone.anchor[0],zone.bb[1]); }
   function draw(){ if(ill){ const q=map.project(ill.ll); ill.style.transform=`translate(${q.x}px,${q.y}px)`; }
     let lines=''; for(const m of M){ m.d.hidden=!m.on; if(!m.on){ m.b.hidden=true; continue; } const p=map.project(m.ll);
       m.d.style.transform=`translate(${p.x}px,${p.y}px)`;
