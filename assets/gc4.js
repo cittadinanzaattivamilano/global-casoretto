@@ -176,7 +176,7 @@ if(!zone){
     L.forEach(g=>g.el.classList.toggle('is-hl',on&&g.p.id===id)); rows.forEach(r=>r.classList.toggle('is-hl',on&&r.dataset.id===id)); }
   // each name looks for the nearest free spot: away from other names, from the buttons and from the drawn zones, with air around it
   const PREF={'piazza-durante':'nw','cinema':'n','san-materno':'s','via-casoretto':'n','largo-gemito':'ne','viale-lombardia':'w','via-teodosio':'e','via-porpora':'s'};
-  const PRIO=['piazza-durante','cinema','san-materno','largo-gemito','via-casoretto','via-porpora','viale-lombardia','via-teodosio'];
+  const PRIO=['piazza-durante','cinema','san-materno','via-casoretto','largo-gemito','via-porpora','viale-lombardia','via-teodosio'];
   const AT=Object.assign({},VIEW.anchors||{});
   const DIRS=['n','ne','e','se','s','sw','w','nw'], VEC={n:[0,-1],ne:[.72,-.72],e:[1,0],se:[.72,.72],s:[0,1],sw:[-.72,.72],w:[-1,0],nw:[-.72,-.72]};
   const rectAt=(A,dir,w,h,g)=>{ const v=VEC[dir], cx=A.x+v[0]*(g+w/2), cy=A.y+v[1]*(g+h/2); return {x:cx-w/2,y:cy-h/2,r:cx+w/2,b:cy+h/2}; };
@@ -194,18 +194,28 @@ if(!zone){
       if(anchorsPx.some(a=>a.x>r.x-10&&a.x<r.r+10&&a.y>r.y-10&&a.y<r.b+10)) return false;
       if(!soft) for(const z of zpts) if(z.x>r.x-4&&z.x<r.r+4&&z.y>r.y-4&&z.y<r.b+4) return false; return true; };
     const P2=(x,y)=>map.project(toLL(x,y));
-    const anchorsPx=L.map(g=>{ const an=AT[g.p.id]||g.p.anchor; return P2(an[0],an[1]); });
+    const centre=p=>{ let best=null; for(const r of p.parts){ let A=0,cx=0,cy=0; for(let i=0;i<r.length;i++){ const a=r[i], c=r[(i+1)%r.length], k=a[0]*c[1]-c[0]*a[1]; A+=k; cx+=(a[0]+c[0])*k; cy+=(a[1]+c[1])*k; }
+        if(Math.abs(A)>1e-6&&(!best||Math.abs(A)>best[2])) best=[cx/(3*A),cy/(3*A),Math.abs(A)]; } return best?[best[0],best[1]]:p.anchor; };
+    const along=(p,t)=>{ const b=p.bb, horiz=(b[2]-b[0])>(b[3]-b[1]); const v=horiz?b[0]+(b[2]-b[0])*t:b[1]+(b[3]-b[1])*t; const near=[], i0=horiz?0:1, i1=horiz?1:0;
+      for(const r of p.parts) for(let k=0;k<r.length;k++){ const a=r[k], c=r[(k+1)%r.length]; if((a[i0]-v)*(c[i0]-v)<=0&&a[i0]!==c[i0]) near.push(a[i1]+(c[i1]-a[i1])*(v-a[i0])/(c[i0]-a[i0])); }
+      if(!near.length) return null; const o=near.reduce((a,c)=>a+c,0)/near.length; return horiz?[v,o]:[o,v]; };
+    const anchorSets=L.map(g=>{ const p=g.p, b=p.bb, long=Math.max(b[2]-b[0],b[3]-b[1])/Math.max(1,Math.min(b[2]-b[0],b[3]-b[1]))>3;
+      const list=[centre(p)]; if(long) for(const t of [.62,.38,.72,.28]){ const a=along(p,t); if(a) list.push(a); } return list.map(a=>P2(a[0],a[1])); });
+    const anchorsPx=anchorSets.map(l=>l[0]);
     for(const g of [...L].sort((a,b)=>PRIO.indexOf(a.p.id)-PRIO.indexOf(b.p.id))){ if(!g.w){ g.w=g.t.offsetWidth; g.h=g.t.offsetHeight; }
-      const an=AT[g.p.id]||g.p.anchor, A=P2(an[0],an[1]);
-      if(A.x<0||A.y<0||A.x>W||A.y>H){ g.el.classList.add('is-off'); g.A=null; continue; }
-      const pref=PREF[g.p.id]||'n', main=pref.includes('n')?'n':pref.includes('s')?'s':pref, cands=[];
+      const pref=PREF[g.p.id]||'n', main=pref.includes('n')?'n':pref.includes('s')?'s':pref;
       const order={n:['n','s','e','w'],s:['s','n','e','w'],e:['e','w','n','s'],w:['w','e','n','s']}[main];
-      order.forEach((dir,di)=>{ for(let gap=16;gap<=170;gap+=8){
-        if(dir==='n'||dir==='s'){ for(const f of [0,-.3,.3,-.42,.42]){ const x=A.x-g.w/2+f*g.w, y=dir==='n'?A.y-gap-g.h:A.y+gap; cands.push({q:{x,y,r:x+g.w,b:y+g.h},cost:gap+Math.abs(f)*40+di*60}); } }
-        else { for(const f of [0,-.25,.25]){ const y=A.y-g.h/2+f*g.h, x=dir==='e'?A.x+gap:A.x-gap-g.w; cands.push({q:{x,y,r:x+g.w,b:y+g.h},cost:gap+Math.abs(f)*30+di*60}); } } } });
-      cands.sort((a,b)=>a.cost-b.cost);
-      let r=null; for(const soft of [false,true]){ for(const cd of cands){ const q=cd.q; if(!clear(q,soft)) continue; const n=nearPt(q,A);
-          if(leads.some(l=>segHits(l[0],l[1],q))||taken.some(t=>segHits(n,A,t))) continue; if(!soft&&crossesOther(n,A,g.p.id)) continue; r=q; break; } if(r) break; }
+      const W2=W, H2=H; let r=null, A=null;
+      search: for(const soft of [false,true]) for(const A0 of anchorSets[L.indexOf(g)]){
+        if(A0.x<0||A0.y<0||A0.x>W2||A0.y>H2) continue;
+        const cands=[]; order.forEach((dir,di)=>{ for(let gap=14;gap<=220;gap+=6){
+          if(dir==='n'||dir==='s'){ let x=A0.x-g.w/2; const y=dir==='n'?A0.y-gap-g.h:A0.y+gap;
+            if(soft){ const cx=Math.min(Math.max(x,8),W2-8-g.w); if(Math.abs(cx-x)<=g.w*0.3) x=cx; }
+            cands.push({q:{x,y,r:x+g.w,b:y+g.h},cost:gap+di*60}); }
+          else { const y=A0.y-g.h/2, x=dir==='e'?A0.x+gap:A0.x-gap-g.w; cands.push({q:{x,y,r:x+g.w,b:y+g.h},cost:gap+di*60}); } } });
+        cands.sort((a,b)=>a.cost-b.cost);
+        for(const cd of cands){ const q=cd.q; if(!clear(q,soft)) continue; const n=nearPt(q,A0);
+          if(leads.some(l=>segHits(l[0],l[1],q))||taken.some(t=>segHits(n,A0,t))) continue; if(!soft&&crossesOther(n,A0,g.p.id)) continue; r=q; A=A0; break search; } }
       if(!r){ g.el.classList.add('is-off'); g.A=null; continue; }
       taken.push(r); leads.push([nearPt(r,A),A]); g.A=map.unproject([A.x,A.y]); g.el.classList.remove('is-off');
       g.el.style.transform=`translate(${A.x}px,${A.y}px)`; g.t.style.left=(r.x-A.x)+'px'; g.t.style.top=(r.y-A.y)+'px';
