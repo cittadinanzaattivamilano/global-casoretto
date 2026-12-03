@@ -114,7 +114,7 @@ if(zone&&!desk.matches){ const w=zone.bb[2]-zone.bb[0], h=zone.bb[3]-zone.bb[1];
 const minBox=(b,m)=>{ const cx=(b[0]+b[2])/2, cy=(b[1]+b[3])/2, w=Math.max(b[2]-b[0],m)/2, h=Math.max(b[3]-b[1],m)/2; return [cx-w,cy-h,cx+w,cy+h]; };
 const fitB=zone?grow(minBox(zone.bb,240),0.06,10):(D.home||[300,-190,2330,1110]);
 // room to move: as wide as the zone's longest side in every direction, so a long street is never forced to zoom in
-const maxB=zone?(()=>{ const b=zone.bb, side=Math.max(b[2]-b[0],b[3]-b[1],400), cx=(b[0]+b[2])/2, cy=(b[1]+b[3])/2; return [cx-side,cy-side,cx+side,cy+side]; })():grow([X0,Y0,X1,Y1],0.02);
+const maxB=zone?(()=>{ const b=zone.bb, side=Math.max(b[2]-b[0],b[3]-b[1],400), cx=(b[0]+b[2])/2, cy=(b[1]+b[3])/2; return [Math.max(X0,cx-side),Math.max(Y0,cy-side),Math.min(X1,cx+side),Math.min(Y1,cy+side)]; })():grow([X0,Y0,X1,Y1],0.02);
 const style={version:8,sources:{
     oggi:{type:'raster',tiles:['gcz://oggi/{z}/{x}/{y}'],tileSize:TS,minzoom:K,maxzoom:K+6},
     domani:{type:'raster',tiles:['gcz://domani/{z}/{x}/{y}'],tileSize:TS,minzoom:K,maxzoom:K+6}},
@@ -153,7 +153,7 @@ desk.addEventListener('change',()=>{ if(!map.cooperativeGestures) return; if(des
 
 /* zone outlines */
 map.on('load',()=>{
-  map.addSource('zones',{type:'geojson',data:{type:'FeatureCollection',features:(zone?(zone.id==='via-casoretto'?[zone,byId['san-materno']]:[zone]):drawOrder).map((p,i)=>feat(p,P.indexOf(p)))}});
+  map.addSource('zones',{type:'geojson',data:{type:'FeatureCollection',features:(zone?[zone.id==='via-casoretto'&&VIEW.casUnion?Object.assign({},zone,{parts:VIEW.casUnion}):zone]:drawOrder).map((p,i)=>feat(p,P.indexOf(p)))}});
   map.addLayer({id:'zones-fill',type:'fill',source:'zones',paint:{'fill-color':'#1c44ff','fill-opacity':zone?0:['case',['boolean',['feature-state','hov'],false],0.34,0.18]}});
   map.addLayer({id:'zones-line',type:'line',source:'zones',paint:{'line-color':'#1c44ff','line-width':zone?2:1.6,'line-opacity':zone?0.75:0.9,'line-dasharray':zone?[3,2]:[1,0]}});
   relayout(); });
@@ -172,24 +172,27 @@ if(!zone){
   rows.forEach(r=>{ r.addEventListener('pointerenter',()=>hl(r.dataset.id,true)); r.addEventListener('pointerleave',()=>hl(r.dataset.id,false)); });
   function hl(id,on){ const i=P.findIndex(p=>p.id===id); if(i<0||!map.getSource('zones')) return; map.setFeatureState({source:'zones',id:i},{hov:on});
     L.forEach(g=>g.el.classList.toggle('is-hl',on&&g.p.id===id)); rows.forEach(r=>r.classList.toggle('is-hl',on&&r.dataset.id===id)); }
-  const ring8=(w,h,g)=>[[g,-h/2],[-g-w,-h/2],[-w/2,-g-h],[-w/2,g],[g*.7,-g*.7-h],[-g*.7-w,-g*.7-h],[g*.7,g*.7],[-g*.7-w,g*.7]];
+  const SIDE={'piazza-durante':'n','cinema':'n','san-materno':'s','via-casoretto':'s','largo-gemito':'nw','viale-lombardia':'e','via-teodosio':'e','via-porpora':'s'};
+  const PRIO=['piazza-durante','cinema','san-materno','via-casoretto','largo-gemito','via-porpora','viale-lombardia','via-teodosio'];
+  const AT=Object.assign({},VIEW.anchors||{});
+  const OPP={n:'s',s:'n',e:'w',w:'e',nw:'se',ne:'sw',se:'nw',sw:'ne'};
+  const rectFor=(A,dir,w,h,g)=>{ const d=g*0.72;
+    switch(dir){ case 'n': return {x:A.x-w/2,y:A.y-g-h}; case 's': return {x:A.x-w/2,y:A.y+g}; case 'e': return {x:A.x+g,y:A.y-h/2}; case 'w': return {x:A.x-g-w,y:A.y-h/2};
+      case 'nw': return {x:A.x-d-w,y:A.y-d-h}; case 'ne': return {x:A.x+d,y:A.y-d-h}; case 'sw': return {x:A.x-d-w,y:A.y+d}; default: return {x:A.x+d,y:A.y+d}; } };
   const nearPt=(r,p)=>({x:Math.max(r.x,Math.min(p.x,r.r)),y:Math.max(r.y,Math.min(p.y,r.b))});
   relayout=()=>{ const c=map.getContainer(), W=c.clientWidth, H=c.clientHeight, M=6, mr=c.getBoundingClientRect(), taken=[];
     for(const e of $$('.mbtns,.mp__seg,.mp__fs,.mp__lgb,.mp__lg:not([hidden])',el)){ const r=e.getBoundingClientRect(); if(r.width) taken.push({x:r.left-mr.left-4,y:r.top-mr.top-4,r:r.right-mr.left+4,b:r.bottom-mr.top+4}); }
-    const fits=r=>r.x>=M&&r.y>=M&&r.r<=W-M&&r.b<=H-M&&!taken.some(q=>r.x<q.r+3&&r.r>q.x-3&&r.y<q.b+2&&r.b>q.y-2);
-    const inV=A=>A.x>=0&&A.y>=0&&A.x<=W&&A.y<=H;
+    const fits=r=>r.x>=M&&r.y>=M&&r.r<=W-M&&r.b<=H-M&&!taken.some(q=>r.x<q.r+4&&r.r>q.x-4&&r.y<q.b+3&&r.b>q.y-3);
     const P2=(x,y)=>map.project(toLL(x,y));
-    // biggest first: small zones get the free spots next to them
-    for(const g of [...L].sort((a,b)=>a.p.area-b.p.area)){
-      if(!g.w){ g.w=g.t.offsetWidth; g.h=g.t.offsetHeight; }
-      const an=g.p.anchor, A=P2(an[0],an[1]); if(!inV(A)){ g.el.classList.add('is-off'); continue; }
-      const cands=[...ring8(g.w,g.h,12),...ring8(g.w,g.h,30),...ring8(g.w,g.h,56)];
-      const order=g.pos>=0?[g.pos,...cands.keys()]:[...cands.keys()]; let ok=false;
-      for(const i of order){ const cd=cands[i], r={x:A.x+cd[0],y:A.y+cd[1],r:A.x+cd[0]+g.w,b:A.y+cd[1]+g.h};
-        if(!fits(r)) continue; taken.push(r); g.pos=i; ok=true; g.A=map.unproject([A.x,A.y]);
-        g.el.style.transform=`translate(${A.x}px,${A.y}px)`; g.t.style.left=(r.x-A.x)+'px'; g.t.style.top=(r.y-A.y)+'px';
-        const n=nearPt(r,A); g.sv.innerHTML=`<line x1="${n.x-A.x}" y1="${n.y-A.y}" x2="0" y2="0"/><circle cx="0" cy="0" r="3.5"/>`; break; }
-      g.el.classList.toggle('is-off',!ok); } };
+    for(const g of [...L].sort((a,b)=>PRIO.indexOf(a.p.id)-PRIO.indexOf(b.p.id))){ if(!g.w){ g.w=g.t.offsetWidth; g.h=g.t.offsetHeight; }
+      const an=AT[g.p.id]||g.p.anchor, A=P2(an[0],an[1]);
+      if(A.x<0||A.y<0||A.x>W||A.y>H){ g.el.classList.add('is-off'); g.A=null; continue; }
+      let r=null; const side=SIDE[g.p.id]||'n';
+      outer: for(const dir of [side,OPP[side]]) for(let gap=14;gap<=90;gap+=12){ const o=rectFor(A,dir,g.w,g.h,gap), q={x:o.x,y:o.y,r:o.x+g.w,b:o.y+g.h}; if(fits(q)){ r=q; break outer; } }
+      if(!r){ g.el.classList.add('is-off'); g.A=null; continue; }
+      taken.push(r); g.A=map.unproject([A.x,A.y]); g.el.classList.remove('is-off');
+      g.el.style.transform=`translate(${A.x}px,${A.y}px)`; g.t.style.left=(r.x-A.x)+'px'; g.t.style.top=(r.y-A.y)+'px';
+      const n=nearPt(r,A); g.sv.innerHTML=`<line x1="${n.x-A.x}" y1="${n.y-A.y}" x2="0" y2="0"/><circle cx="0" cy="0" r="3.5"/>`; } };
   map.on('move',()=>{ for(const g of L){ if(!g.A||g.el.classList.contains('is-off')) continue; const q=map.project(g.A); g.el.style.transform=`translate(${q.x}px,${q.y}px)`; } });
   let t=0; const later=()=>{ clearTimeout(t); t=setTimeout(()=>requestAnimationFrame(relayout),80); };
   map.on('moveend',later); map.on('resize',()=>{ L.forEach(g=>g.w=0); later(); });
