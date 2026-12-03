@@ -239,37 +239,68 @@ if(!zone){
   map.on('click','zones-fill',e=>{ const ids=e.features.map(f=>f.properties.id).map(id=>byId[id]).sort((a,b)=>a.area-b.area); if(ids[0]) location.href=ids[0].id+'/'; });
 }
 
-/* ---------- intervention page: numbered points, pushed apart when they would overlap ---------- */
+/* ---------- intervention page: a dot on the exact spot, its number just outside the street (same logic as the home names) ---------- */
 if(zone){
   const layer=document.createElement('div'); layer.className='pm-layer'; layer.innerHTML='<svg aria-hidden="true"></svg>'; map.getCanvasContainer().appendChild(layer);
-  const svg=layer.firstElementChild;
-  const M=[]; zone.items.forEach((it,k)=>(it.pts||[]).forEach(pt=>{ const T=(pt[2]&&pt[2].length)?pt[2][0]:pt; const b=document.createElement('button');
-    b.type='button'; b.className='pm'; b.textContent=k+1; b.dataset.k=k; b.setAttribute('aria-label',`${k+1}. ${it.title}`); layer.appendChild(b);
-    b.addEventListener('click',e=>{ e.stopPropagation(); pick(k,'map'); });
-    M.push({k,ll:toLL(T[0],T[1]),b,dx:0,dy:0,on:true}); }));
-  const SEP=27; let selK=null;
-  relayout=()=>{ const c=map.getContainer(), W=c.clientWidth, H=c.clientHeight;
-    const S=M.map(m=>{ const p=map.project(m.ll); return {m,ax:p.x,ay:p.y,x:p.x+m.dx,y:p.y+m.dy}; });
-    S.forEach(s=>{ s.m.on=s.ax>-20&&s.ay>-20&&s.ax<W+20&&s.ay<H+20; });
-    // seen whole, each point of the project has one number; zooming in, the repeated ones (stops, crossings…) appear too
-    const detail=map.getZoom()>=fitZ+1.2, cx=W/2, cy=H/2, vis=[];
-    if(!detail){ const best={}; for(const s of S){ if(!s.m.on) continue; const d=Math.hypot(s.ax-cx,s.ay-cy); if(!best[s.m.k]||d<best[s.m.k].d) best[s.m.k]={s,d}; }
-      for(const s of S){ if(!s.m.on) continue; if(best[s.m.k].s!==s&&String(s.m.k)!==selK){ s.m.on=false; continue; } vis.push(s); } }
-    else for(const s of S){ if(!s.m.on) continue; if(vis.some(v=>v.m.k===s.m.k&&Math.hypot(v.ax-s.ax,v.ay-s.ay)<60)){ s.m.on=false; continue; } vis.push(s); }
-    vis.forEach(s=>{ s.x=s.ax; s.y=s.ay; });
-    for(let it=0;it<80;it++){ let moved=false;
-      for(let i=0;i<vis.length;i++) for(let j=i+1;j<vis.length;j++){ const a=vis[i], b=vis[j]; let dx=b.x-a.x, dy=b.y-a.y, d=Math.hypot(dx,dy); if(d>=SEP) continue;
-        if(d<0.01){ dx=0.7; dy=0.5; d=0.86; } const f=(SEP-d)/2/d; a.x-=dx*f; a.y-=dy*f; b.x+=dx*f; b.y+=dy*f; moved=true; }
-      for(const s of vis){ s.x+=(s.ax-s.x)*0.03; s.y+=(s.ay-s.y)*0.03; s.x=Math.max(16,Math.min(W-16,s.x)); s.y=Math.max(16,Math.min(H-16,s.y)); }
-      if(!moved) break; }
-    vis.forEach(s=>{ s.m.dx=s.x-s.ax; s.m.dy=s.y-s.ay; });
+  const svg=layer.firstElementChild, street=/^(via|viale)-/.test(zone.id);
+  const zb=zone.bb, flat=(zb[2]-zb[0])>=(zb[3]-zb[1]);
+  const M=[]; zone.items.forEach((it,k)=>(it.pts||[]).forEach((pt,j)=>{
+    const d=document.createElement('button'); d.type='button'; d.className='pmd'; d.tabIndex=-1; d.setAttribute('aria-hidden','true');
+    const b=document.createElement('button'); b.type='button'; b.className='pm'; b.dataset.k=k; b.setAttribute('aria-label',`${k+1}. ${it.title}`);
+    b.innerHTML=`<span class="pm__n">${k+1}</span><span class="pm__t">${esc(it.title)}</span>`;
+    layer.appendChild(d); layer.appendChild(b);
+    [d,b].forEach(x=>x.addEventListener('click',e=>{ e.stopPropagation(); pick(k,'map'); }));
+    M.push({k,j,ll:toLL(pt[0],pt[1]),b,d,on:false,chip:false,ox:0,oy:0,lx:0,ly:0}); }));
+  let selK=null;
+  relayout=()=>{ const c=map.getContainer(), W=c.clientWidth, H=c.clientHeight, mr=c.getBoundingClientRect(), E=6, taken=[];
+    for(const e of $$('.mbtns,.mp__seg,.mp__fs,.mp__lgb,.mp__lg:not([hidden]),.mp__go',el)){ const r=e.getBoundingClientRect(); if(r.width) taken.push({x:r.left-mr.left,y:r.top-mr.top,r:r.right-mr.left,b:r.bottom-mr.top}); }
+    // the street edges, as points every few pixels
+    const zpts=[]; for(const rg of zone.parts){ let prev=null; for(const q of [...rg,rg[0]]){ const P0=map.project(toLL(q[0],q[1]));
+      if(prev){ const n=Math.ceil(Math.hypot(P0.x-prev.x,P0.y-prev.y)/5); for(let i=1;i<=n;i++) zpts.push({x:prev.x+(P0.x-prev.x)*i/n,y:prev.y+(P0.y-prev.y)*i/n}); } prev=P0; } }
+    const detail=map.getZoom()>=fitZ+1.2;
+    M.forEach(m=>{ const p=map.project(m.ll); m.a=p; m.on=p.x>E&&p.y>E&&p.x<W-E&&p.y<H-E; m.chip=m.on&&(detail||String(m.k)===selK); });
+    // seen whole, one number per item: of its spots, the one farthest from the numbers already given, so they spread along the street.
+    // The other spots keep just a smaller dot. Zooming in, or picking the item, numbers them all
+    if(!detail){ const chosen=M.filter(m=>m.chip).map(m=>m.a);
+      [...new Set(M.map(m=>m.k))].forEach(k=>{ if(String(k)===selK) return; const c=M.filter(m=>m.k===k&&m.on); if(!c.length) return;
+        let best=c[0], bd=-1; for(const m of c){ const d=chosen.length?Math.min(...chosen.map(a=>Math.hypot(a.x-m.a.x,a.y-m.a.y))):1e9-m.j; if(d>bd){ bd=d; best=m; } }
+        best.chip=true; chosen.push(best.a); }); }
+    M.forEach(m=>m.d.classList.toggle('is-sub',m.on&&!m.chip));
+    const dots=M.filter(m=>m.on).map(m=>m.a);
+    const order=flat?['n','s','e','w']:['e','w','n','s'];
+    const box=(r,pad)=>({x:r.x-pad,y:r.y-pad,r:r.r+pad,b:r.b+pad});
+    const hit=(r,q)=>r.x<q.r&&r.r>q.x&&r.y<q.b&&r.b>q.y;
+    const near=(r,p)=>({x:Math.max(r.x,Math.min(p.x,r.r)),y:Math.max(r.y,Math.min(p.y,r.b))});
+    const segHits=(a,b,r)=>{ for(let t=0.08;t<=0.92;t+=0.06){ const x=a.x+(b.x-a.x)*t, y=a.y+(b.y-a.y)*t; if(x>r.x&&x<r.r&&y>r.y&&y<r.b) return true; } return false; };
+    const leads=[];
+    const list=M.filter(m=>m.chip).sort((a,b)=>(String(b.k)===selK)-(String(a.k)===selK)||a.k-b.k||a.j-b.j);
+    M.forEach(m=>{ if(!m.chip) m.b.hidden=true; });
+    let lead=false; M.forEach(m=>m.b.classList.remove('is-lead'));
+    for(const m of list){ m.b.hidden=false; if(String(m.k)===selK&&!lead){ m.b.classList.add('is-lead'); lead=true; } const w=m.b.offsetWidth, h=m.b.offsetHeight, A=m.a; let got=null;
+      search: for(const soft of [false,true]){ const cands=[];
+        order.forEach((dir,di)=>{ for(let g=10;g<=150;g+=4){ let x,y;
+          if(dir==='n'||dir==='s'){ x=A.x-w/2; y=dir==='n'?A.y-g-h:A.y+g; } else { y=A.y-h/2; x=dir==='e'?A.x+g:A.x-g-w; }
+          cands.push({q:{x,y,r:x+w,b:y+h},cost:g+di*(street?40:14)}); } });
+        cands.sort((a,b)=>a.cost-b.cost);
+        for(const cd of cands){ const q=cd.q; if(q.x<E||q.y<E||q.r>W-E||q.b>H-E) continue;
+          const air=soft?3:7; if(taken.some(t=>hit(box(q,air),t))) continue;
+          if(dots.some(p=>p!==A&&p.x>q.x-7&&p.x<q.r+7&&p.y>q.y-7&&p.y<q.b+7)) continue;
+          if(!soft&&street&&zpts.some(z=>z.x>q.x-3&&z.x<q.r+3&&z.y>q.y-3&&z.y<q.b+3)) continue;
+          const n=near(q,A); if(taken.some(t=>segHits(n,A,t))||leads.some(l=>segHits(l[0],l[1],q))) continue;
+          got=q; break search; } }
+      if(!got){ m.b.hidden=true; m.chip=false; m.d.classList.add('is-sub'); continue; }
+      taken.push(got); const n=near(got,A); leads.push([n,A]);
+      m.ox=got.x-A.x; m.oy=got.y-A.y; m.lx=n.x-A.x; m.ly=n.y-A.y; }
     draw(); };
-  function draw(){ let lines=''; for(const m of M){ m.b.hidden=!m.on; if(!m.on) continue; const p=map.project(m.ll), x=p.x+m.dx, y=p.y+m.dy;
-      m.b.style.transform=`translate(${x}px,${y}px)`; if(Math.hypot(m.dx,m.dy)>9) lines+=`<line x1="${p.x}" y1="${p.y}" x2="${x}" y2="${y}"/><circle cx="${p.x}" cy="${p.y}" r="3.5"/>`; }
+  function draw(){ let lines=''; for(const m of M){ m.d.hidden=!m.on; if(!m.on){ m.b.hidden=true; continue; } const p=map.project(m.ll);
+      m.d.style.transform=`translate(${p.x}px,${p.y}px)`;
+      if(m.chip){ m.b.style.transform=`translate(${p.x+m.ox}px,${p.y+m.oy}px)`; lines+=`<line x1="${p.x+m.lx}" y1="${p.y+m.ly}" x2="${p.x}" y2="${p.y}"/>`; } }
     svg.innerHTML=lines; }
   map.on('move',draw);
   let t=0; map.on('moveend',()=>{ clearTimeout(t); t=setTimeout(()=>requestAnimationFrame(relayout),40); }); map.on('resize',()=>relayout());
-  pickOnMap=(k,from)=>{ if(el.dataset.s!=='domani') setS('domani'); selK=k; relayout(); M.forEach(m=>m.b.classList.toggle('is-on',String(m.k)===k));
+  if(document.fonts) document.fonts.ready.then(()=>relayout());
+  pickOnMap=(k,from)=>{ if(el.dataset.s!=='domani') setS('domani'); selK=k; el.classList.add('has-sel');
+    M.forEach(m=>{ const on=String(m.k)===k; m.b.classList.toggle('is-on',on); m.d.classList.toggle('is-on',on); }); relayout();
     if(from==='list'){ const ms=M.filter(m=>String(m.k)===k); if(!ms.length) return; const c=map.getContainer(), W=c.clientWidth, H=c.clientHeight;
       const inView=ms.some(m=>{ const p=map.project(m.ll); return p.x>40&&p.y>60&&p.x<W-60&&p.y<H-60; });
       if(!inView) map.easeTo({center:ms[0].ll,duration:reduce?0:500}); } };
