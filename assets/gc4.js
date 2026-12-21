@@ -184,8 +184,8 @@ if(!zone){
   function hl(id,on){ const i=P.findIndex(p=>p.id===id); if(i<0||!map.getSource('zones')) return; map.setFeatureState({source:'zones',id:i},{hov:on});
     L.forEach(g=>g.el.classList.toggle('is-hl',on&&g.p.id===id)); rows.forEach(r=>r.classList.toggle('is-hl',on&&r.dataset.id===id)); }
   // each name looks for the nearest free spot: away from other names, from the buttons and from the drawn zones, with air around it
-  const PREF={'piazza-durante':'nw','cinema':'n','san-materno':'s','via-casoretto':'n','largo-gemito':'ne','viale-lombardia':'w','via-teodosio':'e','via-porpora':'s'};
-  const PRIO=['piazza-durante','san-materno','via-casoretto','cinema','largo-gemito','via-porpora','viale-lombardia','via-teodosio'];
+  const PREF={'piazza-durante':'nw','cinema':'n','san-materno':'s','via-casoretto':'n','largo-gemito':'ne','viale-lombardia':'w','via-teodosio':'e','via-porpora':'s','via-predabissi':'w'};
+  const PRIO=['piazza-durante','san-materno','via-casoretto','cinema','largo-gemito','via-porpora','viale-lombardia','via-teodosio','via-predabissi'];
   const AT=Object.assign({},VIEW.anchors||{});
   const DIRS=['n','ne','e','se','s','sw','w','nw'], VEC={n:[0,-1],ne:[.72,-.72],e:[1,0],se:[.72,.72],s:[0,1],sw:[-.72,.72],w:[-1,0],nw:[-.72,-.72]};
   const rectAt=(A,dir,w,h,g)=>{ const v=VEC[dir], cx=A.x+v[0]*(g+w/2), cy=A.y+v[1]*(g+h/2); return {x:cx-w/2,y:cy-h/2,r:cx+w/2,b:cy+h/2}; };
