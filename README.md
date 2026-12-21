@@ -8,7 +8,6 @@ Un piano per il Casoretto (Municipio 3, Milano): nove interventi pensati insieme
 - **Una pagina per intervento**, sempre nello stesso ordine: titolo, mappa, cosa cambia, sezione (per le strade), nel dettaglio, alberi, immagini, tavola.
 - **Una sola mappa, sempre la stessa**: zoom e spostamento liberi, Oggi/Progetto negli interventi, legenda, schermo intero. Sul telefono si muove con due dita.
 - **Segni**: gli interventi si riconoscono dal nome, i numeri indicano i punti dentro un intervento.
-- `mappa/`: la vecchia mappa esplorabile, tenuta come archivio.
 
 Proposta di concept: misure e numeri sono indicativi.
 
