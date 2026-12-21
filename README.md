@@ -1,10 +1,10 @@
 # Global Casoretto
 
-Un piano per il Casoretto (Municipio 3, Milano): otto interventi pensati insieme. Tre piazze, quattro strade più lente con le ciclabili, un cinema da riaprire e circa 400 alberi nuovi.
+Un piano per il Casoretto (Municipio 3, Milano): nove interventi pensati insieme. Tre piazze, cinque strade più lente con le ciclabili, un cinema da riaprire e circa 440 alberi nuovi.
 
 **Sito:** https://www.camimilano.it/global-casoretto/
 
-- **Home**: la mappa del quartiere con gli otto interventi, divisi in piazze, strade e cinema; il progetto in breve, le tavole da scaricare, chi siamo e le fonti.
+- **Home**: la mappa del quartiere con i nove interventi, divisi in piazze, strade e cinema; il progetto in breve, le tavole da scaricare, chi siamo e le fonti.
 - **Una pagina per intervento**, sempre nello stesso ordine: titolo, mappa, cosa cambia, sezione (per le strade), nel dettaglio, alberi, immagini, tavola.
 - **Una sola mappa, sempre la stessa**: zoom e spostamento liberi, Oggi/Progetto negli interventi, legenda, schermo intero. Sul telefono si muove con due dita.
 - **Segni**: gli interventi si riconoscono dal nome, i numeri indicano i punti dentro un intervento.
