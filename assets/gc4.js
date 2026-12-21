@@ -50,7 +50,7 @@ if(zv){ const vp=$('.zv__vp',zv), pts=new Map(); let last=null,lastTap=0,pinch=n
   const back=()=>{ if(history.state&&history.state.zv) history.back(); else zv.close(); };
   $('.zv__x',zv).addEventListener('click',back); zv.addEventListener('cancel',e=>{ e.preventDefault(); back(); });
   addEventListener('popstate',()=>{ if(zv.open) zv.close(); }); }
-$$('.fig__img').forEach(b=>b.addEventListener('click',()=>openZoom(b.dataset.full)));
+document.addEventListener('click',e=>{ const b=e.target.closest('.fig__img'); if(b){ e.stopPropagation(); openZoom(b.dataset.full); } },true);
 
 /* ---------- list of points (works without the map too) ---------- */
 const items=$$('.items li'), zi=$('.zi');
@@ -58,7 +58,7 @@ let pickOnMap=null;
 function pick(k,from){ k=String(k);
   items.forEach(li=>li.classList.toggle('is-on',li.dataset.k===k));
   const li=items.find(x=>x.dataset.k===k);
-  if(zi) zi.innerHTML=li?`<h3><span class="n">${+k+1}</span>${li.querySelector('h3').innerHTML}</h3><p>${li.querySelector('p').innerHTML}</p>`:'';
+  if(zi){ const im=li&&li.querySelector('.items__im'); zi.innerHTML=li?`<h3><span class="n">${+k+1}</span>${li.querySelector('h3').innerHTML}</h3><p>${li.querySelector('p').innerHTML}</p>${im?im.outerHTML:''}`:''; }
   if(pickOnMap) pickOnMap(k,from);
   if(from==='map'&&desk.matches&&li){ const b=li.getBoundingClientRect(); if(b.top<80||b.bottom>innerHeight) li.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'}); }
   if(from==='list'&&!desk.matches){ const m=$('.mp'); if(m){ const b=m.getBoundingClientRect(); if(b.top<0||b.bottom>innerHeight) m.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'}); } } }
