@@ -124,7 +124,9 @@ const LOCALE={'CooperativeGesturesHandler.WindowsHelpText':'Usa Ctrl + rotellina
 const map=new ML.Map({container:$('.mp__map',el),style,bounds:LLB(fitB),fitBoundsOptions:{padding:{top:56,bottom:56,left:24,right:24}},maxBounds:LLB(maxB),maxZoom:K+5.6,
   renderWorldCopies:false,attributionControl:false,dragRotate:false,pitchWithRotate:false,touchPitch:false,boxZoom:false,fadeDuration:100,locale:LOCALE,cooperativeGestures:false});
 map.touchZoomRotate.disableRotation(); map.keyboard.disableRotation();
-const fitZ=map.getZoom(); map.setMinZoom(fitZ-0.6);
+const fitZ=map.getZoom(), fitC=map.getCenter(); map.setMinZoom(zone?fitZ-0.6:fitZ);
+// home: the whole plan stays still; it can only be moved once zoomed in, and zooming back out puts it back in place
+const homeFree=()=>zone||map.getZoom()>fitZ+0.05;
 el.dataset.s='domani'; el.classList.add('is-live');
 // the map appears in one go, once its tiles are in, instead of square by square
 const shown=()=>el.classList.add('is-ready'); map.once('idle',shown); setTimeout(shown,5000);
@@ -145,11 +147,13 @@ seg.forEach(b=>b.addEventListener('click',()=>setS(b.dataset.s)));
 const lgb=$('.mp__lgb',el), lg=$('.mp__lg',el);
 lgb.addEventListener('click',()=>{ const o=lg.hidden; lg.hidden=!o; lgb.setAttribute('aria-expanded',String(o)); });
 // no full screen: one finger moves the map, two fingers zoom; the map stays shorter than the screen, so the page can still be scrolled above and below it
-function applyMode(){ const d=desk.matches; map.dragPan.enable();
+function applyMode(){ const d=desk.matches; homeFree()?map.dragPan.enable():map.dragPan.disable();
   [map.scrollZoom,map.keyboard].forEach(h=>d?h.enable():h.disable());
   map.touchZoomRotate.enable(); map.touchZoomRotate.disableRotation(); map.doubleClickZoom.enable(); map.keyboard.disableRotation();
   el.classList.toggle('is-touch',!d); }
 desk.addEventListener('change',applyMode); applyMode();
+if(!zone){ map.on('zoom',()=>{ homeFree()?map.dragPan.enable():map.dragPan.disable(); });
+  map.on('zoomend',()=>{ if(!homeFree()){ const c=map.getCenter(); if(Math.abs(c.lng-fitC.lng)>1e-7||Math.abs(c.lat-fitC.lat)>1e-7) map.easeTo({center:fitC,zoom:fitZ,duration:reduce?0:250}); } }); }
 // on the phone, once the map has reached its top or bottom edge, a vertical swipe goes on scrolling the page
 { let ty=null; const box=map.getCanvasContainer();
   const atEdge=dy=>{ const b=map.getBounds(), m=map.getMaxBounds(); if(!m) return true; const e=(b.getNorth()-b.getSouth())*0.004;
