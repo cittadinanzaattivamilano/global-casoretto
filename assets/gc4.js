@@ -52,6 +52,20 @@ if(zv){ const vp=$('.zv__vp',zv), pts=new Map(); let last=null,lastTap=0,pinch=n
   addEventListener('popstate',()=>{ if(zv.open) zv.close(); }); }
 document.addEventListener('click',e=>{ const b=e.target.closest('.fig__img'); if(b){ e.stopPropagation(); openZoom(b.dataset.full); } },true);
 
+/* ---------- home: today / project, one image over the other ---------- */
+{ const box=$('.cmp__box'); if(box){ const a=$('.cmp__a',box), b=$('.cmp__b',box), r=$('.cmp__r',box), go=$('.cmp__go a'), tabs=$$('.cmp__tabs button');
+  const set=v=>{ v=Math.max(0,Math.min(100,v)); box.style.setProperty('--x',v+'%'); r.value=Math.round(v); $('.cmp__l--b',box).style.opacity=v<14?0:1; $('.cmp__l--a',box).style.opacity=v>84?0:1; };
+  r.addEventListener('input',()=>set(+r.value));
+  const at=e=>{ const q=box.getBoundingClientRect(); return (e.clientX-q.left)/q.width*100; };
+  let on=false, s=null;
+  box.addEventListener('pointerdown',e=>{ s=[e.clientX,e.clientY]; if(e.pointerType==='mouse'){ on=true; box.setPointerCapture(e.pointerId); set(at(e)); } });
+  box.addEventListener('pointermove',e=>{ if(!s) return; if(!on&&Math.abs(e.clientX-s[0])>6){ on=true; try{ box.setPointerCapture(e.pointerId); }catch(_){} } if(on) set(at(e)); });
+  const end=e=>{ if(s&&!on&&e.type==='pointerup') set(at(e)); if(on) gc('confronto/'+(box.dataset.id||'piazza-durante')); on=false; s=null; };
+  box.addEventListener('pointerup',end); box.addEventListener('pointercancel',end);
+  tabs.forEach(t=>t.addEventListener('click',()=>{ const id=t.dataset.id, nm=t.textContent; box.dataset.id=id; tabs.forEach(x=>x.setAttribute('aria-pressed',String(x===t)));
+    a.src=box.dataset.root+id+'-progetto.webp'; b.src=box.dataset.root+id+'-oggi.webp'; a.alt=nm+' nel progetto'; b.alt=nm+' oggi'; set(50);
+    go.href=id+'/'; go.firstChild.textContent='Vedi '+nm.charAt(0).toLowerCase()+nm.slice(1)+' '; t.scrollIntoView({block:'nearest',inline:'center',behavior:reduce?'auto':'smooth'}); })); } }
+
 /* ---------- list of points (works without the map too) ---------- */
 const items=$$('.items li'), zi=$('.zi');
 let pickOnMap=null;
