@@ -157,8 +157,14 @@ const fitB=zone?grow(minBox(zone.bb,240),0.06,10):(D.home||[300,-190,2330,1110])
 const maxB=zone?(()=>{ const b=zone.bb, side=Math.max(b[2]-b[0],b[3]-b[1],400), cx=(b[0]+b[2])/2, cy=(b[1]+b[3])/2; return [Math.max(X0,cx-side),Math.max(Y0,cy-side),Math.min(X1,cx+side),Math.min(Y1,cy+side)]; })():[X0,Y0,X1,Y1];
 const style={version:8,sources:{
     oggi:{type:'raster',tiles:['gcz://oggi/{z}/{x}/{y}'],tileSize:TS,minzoom:K,maxzoom:K+6},
-    domani:{type:'raster',tiles:['gcz://domani/{z}/{x}/{y}'],tileSize:TS,minzoom:K,maxzoom:K+6}},
-  layers:[{id:'bg',type:'background',paint:{'background-color':'#eef1ff'}},{id:'oggi',type:'raster',source:'oggi',paint:{'raster-fade-duration':100}},
+    domani:{type:'raster',tiles:['gcz://domani/{z}/{x}/{y}'],tileSize:TS,minzoom:K,maxzoom:K+6},
+    oggiB:{type:'raster',tiles:['gcz://oggi/{z}/{x}/{y}'],tileSize:TS,minzoom:K,maxzoom:K+4},
+    domaniB:{type:'raster',tiles:['gcz://domani/{z}/{x}/{y}'],tileSize:TS,minzoom:K,maxzoom:K+4}},
+  // every state has its own soft layer below: while the sharp tiles arrive one sees the same map, less detailed, never the other one
+  layers:[{id:'bg',type:'background',paint:{'background-color':'#eef1ff'}},
+    {id:'oggiB',type:'raster',source:'oggiB',minzoom:K+3.4,paint:{'raster-fade-duration':0,'raster-opacity':0,'raster-opacity-transition':{duration:0}}},
+    {id:'oggi',type:'raster',source:'oggi',paint:{'raster-fade-duration':100,'raster-opacity':0,'raster-opacity-transition':{duration:0}}},
+    {id:'domaniB',type:'raster',source:'domaniB',minzoom:K+3.4,paint:{'raster-fade-duration':0,'raster-opacity':1,'raster-opacity-transition':{duration:300}}},
     {id:'domani',type:'raster',source:'domani',paint:{'raster-fade-duration':100,'raster-opacity':1,'raster-opacity-transition':{duration:300}}}]};
 const LOCALE={'CooperativeGesturesHandler.WindowsHelpText':'Usa Ctrl + rotellina per ingrandire la mappa','CooperativeGesturesHandler.MacHelpText':'Usa ⌘ + rotellina per ingrandire la mappa','CooperativeGesturesHandler.MobileHelpText':'Usa due dita per muovere la mappa'};
 const map=new ML.Map({container:$('.mp__map',el),style,bounds:LLB(fitB),fitBoundsOptions:{padding:{top:56,bottom:56,left:24,right:24}},maxBounds:LLB(maxB),maxZoom:K+5.6,
@@ -181,8 +187,15 @@ bt.innerHTML=`<button class="mbtn" type="button" data-b="fit" aria-label="${zone
 el.appendChild(bt);
 $('[data-b="in"]',bt).onclick=()=>map.zoomIn({duration:250}); $('[data-b="out"]',bt).onclick=()=>map.zoomOut({duration:250});
 $('[data-b="fit"]',bt).onclick=()=>map.fitBounds(LLB(fitB),{padding:{top:56,bottom:56,left:24,right:24},duration:reduce?0:500});
+// once the map is still, the tiles just outside the frame are fetched too, so a small move finds them ready
+if(!(navigator.connection&&navigator.connection.saveData)){ const asked=new Set(); map.on('idle',()=>{ const s=el.dataset.s, z=Math.max(0,Math.min(6,Math.round(map.getZoom()+Math.log2(512/TS))-K)); if(z<4) return;
+  const b=map.getBounds(), a=toU(b.getNorthWest()), c=toU(b.getSouthEast()), u=32*2**(6-z), mx=(c[0]-a[0])*.6, my=(c[1]-a[1])*.6; let n=0;
+  for(let x=Math.floor((a[0]-mx-X0)/u);x<=(c[0]+mx-X0)/u;x++) for(let y=Math.floor((a[1]-my-Y0)/u);y<=(c[1]+my-Y0)/u;y++){ const f=s==='domani'&&has('domani',z,x,y)?'domani':'oggi', k=f+z+'/'+x+'/'+y; if(n>=40||asked.has(k)||!has(f,z,x,y)) continue;
+    asked.add(k); n++; fetch(`${ROOT}tiles/${f}/${z}/${x}/${y}.webp${TQ}`,{priority:'low'}).then(r=>r.arrayBuffer()).catch(()=>asked.delete(k)); } }); }
 const seg=$$('.mp__seg button',el);
-const setS=s=>{ el.dataset.s=s; seg.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===s))); map.setPaintProperty('domani','raster-opacity',s==='domani'?1:0); gc('mappa/'+s); };
+const setS=s=>{ el.dataset.s=s; seg.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===s))); // today is switched on only for the time of the cross-fade or while it is the chosen map
+  const op=(ids,v)=>ids.forEach(i=>map.setPaintProperty(i,'raster-opacity',v)); clearTimeout(setS.t); op(['oggi','oggiB'],1); op(['domani','domaniB'],s==='domani'?1:0);
+  if(s==='domani') setS.t=setTimeout(()=>op(['oggi','oggiB'],0),420); gc('mappa/'+s); };
 seg.forEach(b=>b.addEventListener('click',()=>setS(b.dataset.s)));
 const lgb=$('.mp__lgb',el), lg=$('.mp__lg',el);
 lgb.addEventListener('click',()=>{ const o=lg.hidden; lg.hidden=!o; lgb.setAttribute('aria-expanded',String(o)); });
