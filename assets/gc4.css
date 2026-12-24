@@ -284,8 +284,17 @@ ol,ul{padding:0;list-style:none}
 .zi .items__im{margin:8px 0 4px}
 
 /* legend signs drawn like on the map */
-.mp__lg i.t{height:9px;position:relative}
-.mp__lg i.t::before{content:'';position:absolute;inset:0;background:conic-gradient(from 150deg at 50% 0,#a9b8ff 60deg,transparent 0) 0 0/6px 9px repeat-x}
+.mp__v{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.cmp__v{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.mp[data-s="oggi"] .mp__lg .sp,.mp[data-s="domani"] .mp__lg .so{display:none}
+.mp__lg i.t{background:#e9edff;position:relative;border-right:1px solid #b8c4ff}
+.mp__lg i.t::before{content:'';position:absolute;left:0;top:0;bottom:0;width:7px;background:conic-gradient(from 60deg at 100% 50%,transparent 0,transparent 0) 0 0/7px 4px;background:conic-gradient(from 240deg at 7px 2px,#8296ff 60deg,transparent 0) 0 0/7px 4px repeat-y}
+.mp__lg i.f{height:9px;border:1px solid rgba(28,68,255,.6);background:linear-gradient(rgba(28,68,255,.55),rgba(28,68,255,.55)) center/10px 3px no-repeat #e9edff}
+.mp__lg i.d{height:4px;background:radial-gradient(circle at 2px 2px,#1c44ff 1.6px,transparent 1.9px) 0 0/7px 4px repeat-x}
+.mp__lg i.q{width:9px;height:9px;margin:0 4px 0 5px;border-radius:2px}
+.mp__lg i.l{width:14px;height:3.5px;margin:0 2px;background:rgba(28,68,255,.6)}
+.mp__lg i.r{height:9px;background:linear-gradient(rgba(28,68,255,.75),rgba(28,68,255,.75)) 0 4px/100% 1px no-repeat,repeating-linear-gradient(90deg,transparent 0 2px,rgba(28,68,255,.75) 2px 3.2px,transparent 3.2px 5px)}
+.mp__lg i.n{height:4px;background:radial-gradient(circle at 2px 2px,#1c44ff 2px,transparent 2.2px) 0 0/4.5px 4px repeat-x}
 .mp__lg i.b{height:8px;border-top:1.3px solid rgba(28,68,255,.55);border-bottom:1.3px solid rgba(28,68,255,.55)}
 /* status of the proposal */
 .ih .st{margin:12px 0 0;font-size:14px;line-height:20px}

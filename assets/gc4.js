@@ -52,6 +52,26 @@ if(zv){ const vp=$('.zv__vp',zv), pts=new Map(); let last=null,lastTap=0,pinch=n
   addEventListener('popstate',()=>{ if(zv.open) zv.close(); }); }
 document.addEventListener('click',e=>{ const b=e.target.closest('.fig__img'); if(b){ e.stopPropagation(); openZoom(b.dataset.full); } },true);
 
+/* ---------- street names: written along the streets, only where they fit and nothing else is there ---------- */
+const VIE=(window.GC_DATA||{}).vie, mctx=document.createElement('canvas').getContext('2d'), NF=[['700',12],['700',11.5],['400',11],['700',12.5]], NW={};
+const nfont=c=>`${NF[c][0]} ${NF[c][1]}px "Cami01 Text", system-ui, sans-serif`;
+const nwidth=i=>{ if(!(i in NW)){ mctx.font=nfont(VIE.c[i]); NW[i]=mctx.measureText(VIE.n[i]).width; } return NW[i]; };
+// W,H: the frame; px: map units -> pixels; k: pixels per unit; obs: rectangles to avoid; from: smallest scale at which each kind of street is named
+function pickNames({W,H,px,k,obs,from,skip,keep}){ const out=[], taken=obs.slice(), cx=W/2, cy=H/2, cand=[];
+  for(const a of VIE.a){ const i=a[0], c=VIE.c[i]; if(k<from[c]||(skip&&skip.has(VIE.n[i]))) continue; const w=nwidth(i); if(2*a[4]*k<w+8) continue;
+    const q=px(a[1],a[2]), r=a[3]*Math.PI/180, ux=Math.cos(r), uy=Math.sin(r), hw=w/2+3; if(q.x-Math.abs(ux)*hw<6||q.x+Math.abs(ux)*hw>W-6||q.y-Math.abs(uy)*hw-6<4||q.y+Math.abs(uy)*hw+6>H-4) continue;
+    const id=a.join(); cand.push({id,i,a,w,x:q.x,y:q.y,ux,uy,c,s:(keep&&keep.has(id)?-1e6:0)+(c===3?0:c)*900+Math.hypot(q.x-cx,q.y-cy)}); }
+  cand.sort((a,b)=>a.s-b.s);
+  for(const m of cand){ if(out.some(o=>o.i===m.i&&Math.hypot(o.x-m.x,o.y-m.y)<Math.max(420,m.w*3))) continue;
+    const n=Math.max(2,Math.ceil(m.w/9)), pts=[]; for(let j=0;j<=n;j++){ const t=(j/n-.5)*m.w; pts.push([m.x+m.ux*t,m.y+m.uy*t]); }
+    if(pts.some(p=>taken.some(r=>p[0]>r.x-8&&p[0]<r.r+8&&p[1]>r.y-8&&p[1]<r.b+8))) continue;
+    out.push(m); pts.forEach(p=>taken.push({x:p[0]-4,y:p[1]-4,r:p[0]+4,b:p[1]+4})); }
+  return out; }
+function drawName(g,m,x,y,al){ g.save(); g.globalAlpha=al; g.translate(x,y); g.rotate(m.a[3]*Math.PI/180); g.font=nfont(m.c); g.textAlign='center'; g.textBaseline='middle'; g.lineJoin='round';
+  g.lineWidth=4; g.strokeStyle='rgba(255,255,255,.92)'; g.strokeText(VIE.n[m.i],0,.5); g.fillStyle=m.c===2?'#3355f0':'#1c44ff'; g.fillText(VIE.n[m.i],0,.5); g.restore(); }
+const sizeCanvas=(cv,W,H)=>{ const d=Math.min(3,devicePixelRatio||1); if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){ cv.width=Math.round(W*d); cv.height=Math.round(H*d); } const g=cv.getContext('2d'); g.setTransform(d,0,0,d,0,0); g.clearRect(0,0,W,H); return g; };
+const fontsIn=document.fonts?Promise.all([document.fonts.load('700 12px "Cami01 Text"'),document.fonts.load('400 12px "Cami01 Text"')]).catch(()=>{}):Promise.resolve();
+
 /* ---------- home: today / project, one image over the other ---------- */
 { const box=$('.cmp__box'); if(box){ const a=$('.cmp__a',box), b=$('.cmp__b',box), r=$('.cmp__r',box), go=$('.cmp__go a'), tabs=$$('.cmp__tabs button');
   const set=v=>{ v=Math.max(0,Math.min(100,v)); box.style.setProperty('--x',v+'%'); r.value=Math.round(v); $('.cmp__l--b',box).style.opacity=v<14?0:1; $('.cmp__l--a',box).style.opacity=v>84?0:1; };
@@ -62,8 +82,14 @@ document.addEventListener('click',e=>{ const b=e.target.closest('.fig__img'); if
   box.addEventListener('pointermove',e=>{ if(!s) return; if(!on&&Math.abs(e.clientX-s[0])>6){ on=true; try{ box.setPointerCapture(e.pointerId); }catch(_){} } if(on) set(at(e)); });
   const end=e=>{ if(s&&!on&&e.type==='pointerup') set(at(e)); if(on) gc('confronto/'+(box.dataset.id||'piazza-durante')); on=false; s=null; };
   box.addEventListener('pointerup',end); box.addEventListener('pointercancel',end);
+  const cv=$('.cmp__v',box), names=()=>{ if(!VIE||!cv) return; const W=box.clientWidth, H=box.clientHeight; if(!W) return; const t=tabs.find(x=>x.getAttribute('aria-pressed')==='true'), w=t.dataset.w.split(',').map(Number);
+    const s=Math.max(W/1600,H/1067), k=s*1600/w[2], q=box.getBoundingClientRect(), g=sizeCanvas(cv,W,H);
+    const obs=$$('.cmp__l',box).map(e=>{ const r=e.getBoundingClientRect(); return {x:r.left-q.left,y:r.top-q.top,r:r.right-q.left,b:r.bottom-q.top}; });
+    obs.push({x:W/2-6,y:0,r:W/2+6,b:H},{x:W/2-26,y:H/2-26,r:W/2+26,b:H/2+26});   // the handle starts in the middle
+    pickNames({W,H,px:(x,y)=>({x:W/2+(x-w[0])*k,y:H/2+(y-w[1])*k}),k,obs,from:[0,0,0,0],skip:new Set(/^p|^l/i.test(t.textContent)?[t.textContent]:[])}).forEach(m=>drawName(g,m,m.x,m.y,1)); };
+  fontsIn.then(names); if(window.ResizeObserver) new ResizeObserver(()=>names()).observe(box);
   tabs.forEach(t=>t.addEventListener('click',()=>{ const id=t.dataset.id, nm=t.textContent; box.dataset.id=id; tabs.forEach(x=>x.setAttribute('aria-pressed',String(x===t)));
-    a.src=box.dataset.root+id+'-progetto.webp'; b.src=box.dataset.root+id+'-oggi.webp'; a.alt=nm+' nel progetto'; b.alt=nm+' oggi'; set(50);
+    a.src=box.dataset.root+id+'-progetto.webp'; b.src=box.dataset.root+id+'-oggi.webp'; a.alt=nm+' nel progetto'; b.alt=nm+' oggi'; set(50); names();
     go.href=id+'/'; go.firstChild.textContent='Vedi '+nm.charAt(0).toLowerCase()+nm.slice(1)+' '; t.scrollIntoView({block:'nearest',inline:'center',behavior:reduce?'auto':'smooth'}); })); } }
 
 /* ---------- list of points (works without the map too) ---------- */
@@ -113,8 +139,8 @@ ML.addProtocol('gcz',async(params,ab)=>{ const m=params.url.match(/^gcz:\/\/(\w+
     return {data:await oggiTile(z,x,y,signal)}; }
   catch(e){ if(e&&e.name==='AbortError') throw e; return {data:SOLID.slice(0)}; } });
 
-/* places; via Casoretto drawn whole, through piazza San Materno */
-const P=D.places, byId={}; P.forEach(p=>{ byId[p.id]=p; p.parts=Array.isArray(p.dom[0][0])?p.dom:[p.dom]; if(p.id==='via-casoretto'&&VIEW.casFull) p.parts=VIEW.casFull;
+/* places. On the general map the areas do not overlap (hom); on its own page each one is drawn whole (dom) */
+const P=D.places, byId={}; P.forEach(p=>{ byId[p.id]=p; p.parts=!cur&&p.hom?p.hom:Array.isArray(p.dom[0][0])?p.dom:[p.dom];
   p.area=p.parts.reduce((a,r)=>{ let s=0; for(let k=0;k<r.length;k++){ const u=r[k], v=r[(k+1)%r.length]; s+=u[0]*v[1]-v[0]*u[1]; } return a+Math.abs(s/2); },0);
   let b=[1e9,1e9,-1e9,-1e9]; p.parts.forEach(r=>r.forEach(q=>{ b=[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[0]),Math.max(b[3],q[1])]; })); p.bb=b; });
 const ring=r=>{ const o=r.map(q=>{ const l=toLL(q[0],q[1]); return [l.lng,l.lat]; }); const a=o[0], b=o[o.length-1]; if(a[0]!==b[0]||a[1]!==b[1]) o.push(a); return o; };
@@ -337,6 +363,24 @@ if(zone){
       if(!inView) map.easeTo({center:ms[0].ll,duration:reduce?0:500}); } };
   map.once('idle',relayout);
 }
+
+/* street names on the map */
+if(VIE){ const cv=document.createElement('canvas'); cv.className='mp__v'; cv.setAttribute('aria-hidden','true'); map.getCanvas().after(cv);
+  const c=map.getContainer(), own=zone?new Set([zone.name]):new Set(['Piazza Durante','Piazza San Materno','Largo Gemito','Via Predabissi']);
+  // on the general map the interventions already have their name: the four streets are written only from close up
+  const from=zone?[.18,.18,.8,.6]:[1.5,.28,.85,9]; let sel=[], raf=0, last=0;
+  const scale=()=>{ const a=map.project(toLL(0,0)), b=map.project(toLL(100,0)); return (b.x-a.x)/100; };
+  const paint=()=>{ const W=c.clientWidth, H=c.clientHeight, g=sizeCanvas(cv,W,H), now=performance.now(), dt=Math.min(60,now-last); last=now; let run=false;
+    sel=sel.filter(m=>{ m.al=reduce?(m.out?0:1):Math.max(0,Math.min(1,m.al+(m.out?-1:1)*dt/180)); if(m.out&&m.al<=0) return false; if(m.al<1||m.out) run=true; return true; });
+    for(const m of sel){ const q=map.project(m.ll); drawName(g,m,q.x,q.y,m.al); }
+    if(run&&!raf) raf=requestAnimationFrame(()=>{ raf=0; paint(); }); };
+  const choose=()=>{ const W=c.clientWidth, H=c.clientHeight, mr=c.getBoundingClientRect(), obs=[];
+    for(const e of $$('.mbtns,.mp__seg,.mp__lgb,.mp__lg:not([hidden]),.gl:not(.is-off) .gl__t,.gl:not(.is-off) line,.gl:not(.is-off) circle,.pm:not([hidden]),.pmd:not([hidden]),.pm-layer line,.pm-ill img',el)){ const r=e.getBoundingClientRect(); if(r.width||r.height) obs.push({x:r.left-mr.left,y:r.top-mr.top,r:r.right-mr.left,b:r.bottom-mr.top}); }
+    const keep=new Set(sel.filter(m=>!m.out).map(m=>m.id)), k=scale(), nw=pickNames({W,H,px:(x,y)=>map.project(toLL(x,y)),k,obs,from,skip:own,keep}), ids=new Map(nw.map(m=>[m.id,m]));
+    sel.forEach(m=>{ m.out=!ids.has(m.id); ids.delete(m.id); }); ids.forEach(m=>{ m.ll=toLL(m.a[1],m.a[2]); m.al=0; sel.push(m); }); last=performance.now(); paint(); };
+  map.on('render',paint); const base=relayout; relayout=()=>{ base(); choose(); };
+  lgb.addEventListener('click',()=>setTimeout(choose,120)); let tz=0; map.on('move',()=>{ const n=performance.now(); if(n-tz>220){ tz=n; choose(); } });
+  fontsIn.then(()=>map.once('idle',choose)); map.on('resize',()=>choose()); }
 }
 if(el){ if(window.maplibregl&&window.GC_DATA) boot(); else addEventListener('load',boot); }
 })();
