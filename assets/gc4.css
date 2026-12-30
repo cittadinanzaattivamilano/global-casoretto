@@ -299,7 +299,7 @@ ol,ul{padding:0;list-style:none}
 /* status of the proposal */
 .ih .st{margin:12px 0 0;font-size:14px;line-height:20px}
 .ih .st strong{display:inline-block;border:1.5px solid var(--blue);padding:1px 8px;margin-right:6px;font-size:13px}
-.ih .st+.src{margin-top:6px}
+.ih .st__t{margin:8px 0 0;font-size:14px;line-height:20px}.ih .st+.src,.ih .st__t+.src{margin-top:6px}
 /* street sections */
 .sezs{display:grid;gap:18px}
 .sez{margin:0}
