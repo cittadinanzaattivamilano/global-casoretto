@@ -98,7 +98,7 @@ let pickOnMap=null;
 function pick(k,from){ k=String(k);
   items.forEach(li=>li.classList.toggle('is-on',li.dataset.k===k));
   const li=items.find(x=>x.dataset.k===k);
-  if(zi){ const im=li&&li.querySelector('.items__im'); zi.innerHTML=li?`<h3><span class="n">${+k+1}</span>${li.querySelector('h3').innerHTML}</h3><p>${li.querySelector('p').innerHTML}</p>${im?im.outerHTML:''}`:''; }
+  if(zi){ const im=li&&li.querySelector('.items__im'), tg=li&&li.querySelector('.itag'); zi.innerHTML=li?`<h3><span class="n">${+k+1}</span>${li.querySelector('h3').innerHTML}</h3>${tg?tg.outerHTML:''}<p>${li.querySelector('p:not(.itag)').innerHTML}</p>${im?im.outerHTML:''}`:''; }
   if(pickOnMap) pickOnMap(k,from);
   if(from==='map'&&desk.matches&&li){ const b=li.getBoundingClientRect(); if(b.top<80||b.bottom>innerHeight) li.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'}); }
   if(from==='list'&&!desk.matches){ const m=$('.mp'); if(m){ const b=m.getBoundingClientRect(); if(b.top<0||b.bottom>innerHeight) m.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'}); } } }

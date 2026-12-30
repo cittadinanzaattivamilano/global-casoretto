@@ -329,3 +329,6 @@ ol,ul{padding:0;list-style:none}
 .no-js .cmp__tabs,.no-js .cmp__h{display:none}
 @media (min-width:760px){.cmp__box{aspect-ratio:16/9}.cmp__l{font-size:14px}}
 .mp__lgb[aria-expanded="true"]:hover{background:var(--blue)}
+/* tag inside a point, list of references */
+.items p.itag,.zi .itag{display:inline-block;margin:6px 0 2px;padding:1px 8px;border:1.5px solid var(--blue);font-size:13px;line-height:20px;font-weight:700}
+.refs{list-style:none;margin:0;padding:0}.refs li{border-bottom:1px solid var(--tint3)}.refs a{display:block;padding:12px 0;color:inherit;text-decoration:none}.refs strong{display:block;font-size:16.5px;line-height:1.25;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}.refs span{display:block;margin-top:3px;font-size:14px;line-height:20px}.refs a:hover strong{text-decoration-thickness:2px}

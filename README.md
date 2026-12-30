@@ -1,6 +1,6 @@
 # Global Casoretto
 
-Un piano per il Casoretto (Milano, Municipi 2 e 3): nove interventi pensati insieme. Tre piazze, cinque strade più lente con le ciclabili, un cinema da riaprire e circa 400 alberi nuovi.
+Un piano per il Casoretto (Milano, Municipi 2 e 3): nove interventi pensati insieme. Tre piazze, cinque strade più lente con le ciclabili, un cinema da riaprire e circa 340 alberi nuovi.
 
 **Sito:** https://www.camimilano.it/global-casoretto/
 
